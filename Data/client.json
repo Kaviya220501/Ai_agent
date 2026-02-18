@@ -1,0 +1,122 @@
+{
+  "customer": [
+    {
+      "id": 1,
+      "clientName": "Ashok Leyland",
+      "totalOrders": 8,
+      "salesValue": 1800000,
+      "paymentsReceived": 1475000,
+      "creditNotes": 0,
+      "lastInvoiceDate": "28-May-2025"
+    },
+    {
+      "id": 2,
+      "clientName": "Sri Ram & Co",
+      "totalOrders": 9,
+      "salesValue": 1200000,
+      "paymentsReceived": 925000,
+      "creditNotes": 0,
+      "lastInvoiceDate": "25-May-2025"
+    }
+  ],
+  "erection": [
+    {
+      "id": 1,
+      "projectName": "Metro Wiring",
+      "clientName": "Harshath & Co.",
+      "startDate": "06-May-2025",
+      "targetDate": "29-Jun-2025",
+      "status": "Ongoing",
+      "billed": 2500000,
+      "paid": 1800000,
+      "balance": 700000
+    },
+    {
+      "id": 2,
+      "projectName": "Construction",
+      "clientName": "Tenner Ltd.",
+      "startDate": "01-May-2025",
+      "targetDate": "30-Jun-2025",
+      "status": "Completed",
+      "billed": 2000000,
+      "paid": 1600000,
+      "balance": 400000
+    }
+  ],
+  "supplier": [
+    {
+      "id": 1,
+      "supplierName": "Jayam Steels",
+      "poCount": 12,
+      "suppliedAmount": 1450000,
+      "paidAmount": 1200000,
+      "outstanding": 250000,
+      "lastPODate": "28-May-2025",
+      "lastPaymentDate": "30-May-2025"
+    },
+    {
+      "id": 2,
+      "supplierName": "Smart Electric",
+      "poCount": 10,
+      "suppliedAmount": 1300000,
+      "paidAmount": 500000,
+      "outstanding": 250000,
+      "lastPODate": "30-May-2025",
+      "lastPaymentDate": "01-Jun-2025"
+    }
+  ],"client": [
+    {
+      "id": 1,
+      "ClientName": "Delphi TVS",
+      "EmailAddress": "info@delphitvs.com",
+      "Address": "18, Builders Lane, Coimbatore",
+      "Phone": 9840099887,
+      "PanNo":"AADCS9988H",
+      "GstNo": "33AADCS9988H1ZV",
+      "VendorCode": "VEN001",
+      "ContactNo": "9840099887"
+    },
+    {
+      "id": 2,
+      "ClientName": "Trident Group",
+      "EmailAddress": "contact@electrovolt.in",
+      "Address": "Sector 17, Adyar, Chennai",
+      "Phone": 9876022345,
+      "PanNo":"AAATT7890L",
+      "GstNo": "55VCDCS003854DD",
+      "VendorCode": "VEN002 ",
+      "ContactNo": "9840099887"
+    },
+    {
+      "id": 3,
+      "ClientName": "ElectroVolt Pvt Ltd",
+      "EmailAddress": "contact@electrovolt.in",
+      "Address": "22, SIDCO Industrial Park, Hosur",
+      "Phone": 9884565432,
+      "PanNo":"AACCE4567R",
+      "GstNo": "29AACCE4567R1ZB",
+      "VendorCode": "VEN003 ",
+      "ContactNo": "9741211234"
+    }
+  ],
+  "SaleOrder": [
+    {
+      "id": 1,
+      "ClientName": "Shree Engineering",
+      "WorkType": "Wiring & Panel ",
+      "OrderNo": "SO-601",
+      "PONo":"CPO-2211",
+      "Description":"DB Box 12 Way",
+      "BaseValue": 75000,
+      "CGST": 6750,
+      "SGST": 6750,
+      "IGST": 0,
+      "TotalAmount":88500,
+      "PaymentStatus": "Unpaid",
+      "Date": "01-Jun-2025"
+    }]
+ 
+ 
+}
+ 
+ 
