@@ -1,8 +1,8 @@
-//kaviya
+//demo
 import { useState } from "react";
 import logo from "../../assets/image.png";
 import { useNavigate } from "react-router-dom";
-
+import '../../App.css' 
 interface ChildItem {
   title: string;
   path?: string; 
@@ -96,7 +96,7 @@ const handleNavigation = (path?: string) => {
             <img src={logo} alt="logo" />
           </div>
 
-          <div className="flex-1 overflow-y-auto bg-[#21163C] px-3 py-4 text-sm space-y-1">
+          <div className="flex-1 overflow-y-auto  bg-[#21163C] px-3 py-4 text-sm space-y-1 hide-scrollbar">
             {menuItems.map((item, index) => (
               <div key={index}>
                 {!item.children ? (

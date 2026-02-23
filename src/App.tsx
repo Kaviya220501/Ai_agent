@@ -13,8 +13,6 @@ import { PaymentPaid } from "./Component/Pages/PaymentPaid";
 import SupplierNotes from "./Component/Pages/SupplierNotes"
 import Expenses from "./Component/Pages/Expenses"
 import  Report from "./Component/Pages/Report";
-import Supplier from "./Component/Pages/Supplier";
-import Document from "./Component/Pages/Documents";
 
 export default function App() {
   return (
@@ -33,8 +31,6 @@ export default function App() {
       <Route path="/supplier-notes" element={<SupplierNotes />} />
       <Route path="/expenses" element={<Expenses />} />
       <Route path="/report" element={<Report />} />
-       <Route path="/Supplier" element={<Supplier />} />
-        <Route path="/document" element={<Document />} />
 
     </Routes>
   );
