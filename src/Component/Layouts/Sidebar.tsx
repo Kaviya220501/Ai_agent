@@ -59,7 +59,7 @@ const handleNavigation = (path?: string) => {
     { title: "Expenses", icon: "fa-wallet",path:"/expenses" },
     { title: "Documents", icon: "fa-file", path:"/document" },
     { title: "Drawings", icon: "fa-pen-ruler" },
-    { title: "Machinery", icon: "fa-industry" },
+    { title: "Machinery", icon: "fa-industry", path:"/machinery" },
   ];
 
   const toggleMenu = (key?: string) => {
