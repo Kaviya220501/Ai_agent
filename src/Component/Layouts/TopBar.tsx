@@ -1,7 +1,4 @@
-import { useNavigate } from "react-router-dom";
-
 export default function TopBar() {
-    const navigate = useNavigate();
   return (
     <div className="h-15 bg-[#F7F7FE] border-b border-gray-200 flex items-center justify-between lg:justify-end gap-5 px-6 shadow-sm">
       
@@ -11,7 +8,7 @@ export default function TopBar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <button onClick={() => navigate("/NewCustomer")} className="bg-blue-600 text-white w-9 h-9 rounded-md flex items-center justify-center hover:bg-blue-700 transition">
+        <button className="bg-blue-600 text-white w-9 h-9 rounded-md flex items-center justify-center hover:bg-blue-700 transition">
           <i className="fa-solid fa-plus"></i>
         </button>
 

@@ -1,3 +1,4 @@
+//kaviya
 import { useState } from "react";
 import logo from "../../assets/image.png";
 import { useNavigate } from "react-router-dom";
@@ -46,7 +47,7 @@ const handleNavigation = (path?: string) => {
       icon: "fa-cart-shopping",
       key: "order",
       children: [
-        { title: "Supplier" },
+        { title: "Supplier",path:"/Supplier" },
         { title: "Purchase Orders",path:"/purchase-order" },
         { title: "Bills",path:"/bills" },
         { title: "Payment Paid",path:"/payment-paid" },
@@ -56,7 +57,7 @@ const handleNavigation = (path?: string) => {
     { title: "Transactions", icon: "fa-building-columns" },
     { title: "Reports", icon: "fa-chart-column",path:"/report" },
     { title: "Expenses", icon: "fa-wallet",path:"/expenses" },
-    { title: "Documents", icon: "fa-file" },
+    { title: "Documents", icon: "fa-file", path:"/document" },
     { title: "Drawings", icon: "fa-pen-ruler" },
     { title: "Machinery", icon: "fa-industry" },
   ];

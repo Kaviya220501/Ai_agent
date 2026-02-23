@@ -20,7 +20,6 @@ type ContactSection = {
 };
 
 type FormState = {
-  // Top Section
   title: string;
   firstName: string;
   lastName: string;
@@ -29,7 +28,6 @@ type FormState = {
   workPhone: string;
   mobile: string;
 
-  // Other Tab
   pan: string;
   gst: string;
   vendorCode: string;
@@ -40,7 +38,6 @@ type FormState = {
   language: string;
   document: File | null;
 
-  // Address Tab
   attention: string;
   country: string;
   addr1: string;
@@ -50,22 +47,24 @@ type FormState = {
   pincode: string;
   phone: string;
 
-  // Contact Tab
   contactTitle: string;
   contactFirst: string;
   contactLast: string;
   contactEmail: string;
   contactWorkPhone: string;
   contactMobile: string;
-
-  // Remarks
   remarks: string;
 };
 
+type FormErrors = {
+  [K in keyof FormState]?: string;
+};
+
 export default function NewCustomer() {
+  
   const [activeTab, setActiveTab] = useState("other");
   const navigate = useNavigate();
-  const [errors, setErrors] = useState<Partial<FormState>>({});
+  const [errors, setErrors] = useState<FormErrors>({});
 
   const topFields = [
     { label: "Company Name", placeholder: "Company name", type: "text" },
@@ -213,40 +212,117 @@ export default function NewCustomer() {
       return updated;
     });
   };
-
   const validateForm = () => {
-    const newErrors: Partial<FormState> = {};
+    const newErrors: FormErrors = {};
 
-    // Top Section
-    if (!formData.firstName) newErrors.firstName = "First name is required";
-    if (!formData.companyName)
+    if (!formData.title) newErrors.title = "Select title";
+
+    if (!formData.firstName.trim())
+      newErrors.firstName = "First name is required";
+
+    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
+
+    if (!formData.companyName.trim())
       newErrors.companyName = "Company name is required";
 
-    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
     else if (!/^\S+@\S+\.\S+$/.test(formData.email))
       newErrors.email = "Invalid email format";
 
-    // Other Tab
-    if (!formData.pan) newErrors.pan = "PAN is required";
+    if (!formData.workPhone.trim()) newErrors.workPhone = "Work phone required";
+    else if (!/^[0-9]{6,15}$/.test(formData.workPhone))
+      newErrors.workPhone = "Invalid work phone";
+
+    if (!formData.mobile.trim()) newErrors.mobile = "Mobile number required";
+    else if (!/^[0-9]{10}$/.test(formData.mobile))
+      newErrors.mobile = "Mobile must be 10 digits";
+
+    if (!formData.pan.trim()) newErrors.pan = "PAN is required";
+    else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.pan))
+      newErrors.pan = "Invalid PAN format (ABCDE1234F)";
+
+    if (!formData.gst.trim()) newErrors.gst = "GST number required";
+    else if (
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{3}$/.test(formData.gst)
+    )
+      newErrors.gst = "Invalid GST format";
+
+    if (!formData.vendorCode.trim())
+      newErrors.vendorCode = "Vendor code required";
+
+    if (!formData.businessLicense.trim())
+      newErrors.businessLicense = "Business license required";
+
+    if (!formData.customerId.trim())
+      newErrors.customerId = "Customer ID required";
+
     if (!formData.accountType) newErrors.accountType = "Select account type";
 
-    // Address
-    if (!formData.country) newErrors.country = "Country is required";
-    if (!formData.addr1) newErrors.addr1 = "Address is required";
-    if (!formData.city) newErrors.city = "City is required";
+    if (!formData.paymentTerm) newErrors.paymentTerm = "Select payment term";
 
-    // Contact
-    if (!formData.contactFirst)
+    if (!formData.language) newErrors.language = "Select language";
+
+    if (!formData.document) newErrors.document = "Upload document required";
+    else {
+      const allowedTypes = ["application/pdf", "image/png", "image/jpeg"];
+      if (!allowedTypes.includes(formData.document.type)) {
+        newErrors.document = "Only PDF, JPG, PNG allowed";
+      }
+
+      if (formData.document.size > 2 * 1024 * 1024) {
+        newErrors.document = "File size must be under 2MB";
+      }
+    }
+
+    if (!formData.attention.trim())
+      newErrors.attention = "Attention is required";
+
+    if (!formData.country) newErrors.country = "Country required";
+
+    if (!formData.addr1.trim()) newErrors.addr1 = "Address line 1 required";
+
+    if (!formData.addr2.trim()) newErrors.addr2 = "Address line 2 required";
+
+    if (!formData.city.trim()) newErrors.city = "City required";
+
+    if (!formData.state) newErrors.state = "State required";
+
+    if (!formData.pincode.trim()) newErrors.pincode = "Pincode required";
+    else if (!/^[0-9]{6}$/.test(formData.pincode))
+      newErrors.pincode = "Invalid pincode";
+
+    if (!formData.phone.trim()) newErrors.phone = "Phone required";
+    else if (!/^[0-9]{6,15}$/.test(formData.phone))
+      newErrors.phone = "Invalid phone number";
+
+    if (!formData.contactTitle) newErrors.contactTitle = "Select contact title";
+
+    if (!formData.contactFirst.trim())
       newErrors.contactFirst = "Contact first name required";
 
-    if (!formData.contactEmail)
-      newErrors.contactEmail = "Contact email required";
+    if (!formData.contactLast.trim())
+      newErrors.contactLast = "Contact last name required";
 
-    // Remarks
-    if (!formData.remarks) newErrors.remarks = "Remarks required";
+    if (!formData.contactEmail.trim())
+      newErrors.contactEmail = "Contact email required";
+    else if (!/^\S+@\S+\.\S+$/.test(formData.contactEmail))
+      newErrors.contactEmail = "Invalid contact email";
+
+    if (!formData.contactWorkPhone.trim())
+      newErrors.contactWorkPhone = "Contact work phone required";
+    else if (!/^[0-9]{6,15}$/.test(formData.contactWorkPhone))
+      newErrors.contactWorkPhone = "Invalid work phone";
+
+    if (!formData.contactMobile.trim())
+      newErrors.contactMobile = "Contact mobile required";
+    else if (!/^[0-9]{10}$/.test(formData.contactMobile))
+      newErrors.contactMobile = "Mobile must be 10 digits";
+
+    if (!formData.remarks.trim()) newErrors.remarks = "Remarks required";
+    else if (formData.remarks.length < 10)
+      newErrors.remarks = "Remarks must be at least 10 characters";
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -273,13 +349,18 @@ export default function NewCustomer() {
                   <select
                     value={formData.title}
                     onChange={(e) => handleChange("title", e.target.value)}
-                    className="border rounded-md px-3 py-2 w-full sm:w-44"
+                    className={`border rounded-md px-3 py-2 w-full sm:w-44 ${
+                      errors.title ? "border-red-500" : "border-gray-300"
+                    }`}
                   >
                     <option value="">Select</option>
                     <option>Mr.</option>
                     <option>Mrs.</option>
                     <option>Ms.</option>
                   </select>
+                  {errors.title && (
+                    <p className="text-red-500 text-xs mt-1">{errors.title}</p>
+                  )}
 
                   <input
                     type="text"
@@ -290,18 +371,24 @@ export default function NewCustomer() {
                       errors.firstName ? "border-red-500" : "border-gray-300"
                     }`}
                   />
+                  {errors.firstName && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.firstName}
+                    </p>
+                  )}
 
                   <input
                     type="text"
                     placeholder="Last name"
                     value={formData.lastName}
                     onChange={(e) => handleChange("lastName", e.target.value)}
-                    className="border rounded-md px-3 py-2 w-full border-gray-300"
+                    className={`border rounded-md px-3 py-2 w-full ${
+                      errors.lastName ? "border-red-500" : "border-gray-300"
+                    }`}
                   />
-
-                  {errors.firstName && (
+                  {errors.lastName && (
                     <p className="text-red-500 text-xs mt-1">
-                      {errors.firstName}
+                      {errors.lastName}
                     </p>
                   )}
                 </div>
@@ -340,11 +427,12 @@ export default function NewCustomer() {
                   />
 
                   {field.label === "Company Name" && errors.companyName && (
-                    <p className="text-red-500 text-xs">{errors.companyName}</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.companyName}
+                    </p>
                   )}
-
                   {field.label === "Email Address" && errors.email && (
-                    <p className="text-red-500 text-xs">{errors.email}</p>
+                    <p className="text-red-500 text-xs mt-1">{errors.email}</p>
                   )}
                 </div>
               ))}
@@ -356,14 +444,30 @@ export default function NewCustomer() {
                   <input
                     type="text"
                     placeholder="Work Phone"
-                    className="border rounded-md px-3 py-2 w-full"
+                    value={formData.workPhone}
+                    onChange={(e) => handleChange("workPhone", e.target.value)}
+                    className={`border rounded-md px-3 py-2 w-full ${
+                      errors.workPhone ? "border-red-500" : "border-gray-300"
+                    }`}
                   />
+                  {errors.workPhone && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.workPhone}
+                    </p>
+                  )}
 
                   <input
                     type="text"
                     placeholder="Mobile"
-                    className="border rounded-md px-3 py-2 w-full"
+                    value={formData.mobile}
+                    onChange={(e) => handleChange("mobile", e.target.value)}
+                    className={`border rounded-md px-3 py-2 w-full ${
+                      errors.mobile ? "border-red-500" : "border-gray-300"
+                    }`}
                   />
+                  {errors.mobile && (
+                    <p className="text-red-500 text-xs mt-1">{errors.mobile}</p>
+                  )}
 
                   <button className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded-md hover:bg-red-50 transition whitespace-nowrap">
                     <span className="text-lg p-1 rounded leading-none border border-red-500">
@@ -436,54 +540,110 @@ export default function NewCustomer() {
                               )
                             }
                             className={`w-full border rounded-md px-3 py-2 ${
-                              field.label === "PAN" && errors.pan
+                              (field.label === "PAN" && errors.pan) ||
+                              (field.label === "GST Number" && errors.gst) ||
+                              (field.label === "Vendor Code Reg. No." &&
+                                errors.vendorCode) ||
+                              (field.label === "Business License Num" &&
+                                errors.businessLicense) ||
+                              (field.label === "Customer ID" &&
+                                errors.customerId)
                                 ? "border-red-500"
                                 : "border-gray-300"
                             }`}
                           />
 
                           {field.label === "PAN" && errors.pan && (
-                            <p className="text-red-500 text-xs">{errors.pan}</p>
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.pan}
+                            </p>
                           )}
+                          {field.label === "GST Number" && errors.gst && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.gst}
+                            </p>
+                          )}
+                          {field.label === "Vendor Code Reg. No." &&
+                            errors.vendorCode && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {errors.vendorCode}
+                              </p>
+                            )}
+                          {field.label === "Business License Num" &&
+                            errors.businessLicense && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {errors.businessLicense}
+                              </p>
+                            )}
+                          {field.label === "Customer ID" &&
+                            errors.customerId && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {errors.customerId}
+                              </p>
+                            )}
                         </>
                       )}
 
                       {field.type === "select" && (
-                        <select
-                          value={
-                            field.label === "Account Type"
-                              ? formData.accountType
-                              : field.label === "Payment Term"
-                                ? formData.paymentTerm
-                                : formData.language
-                          }
-                          onChange={(e) =>
-                            handleChange(
+                        <>
+                          <select
+                            value={
                               field.label === "Account Type"
-                                ? "accountType"
+                                ? formData.accountType
                                 : field.label === "Payment Term"
-                                  ? "paymentTerm"
-                                  : "language",
-                              e.target.value,
-                            )
-                          }
-                          className={`w-full border rounded-md px-3 py-2 ${
-                            field.label === "Account Type" && errors.accountType
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        >
-                          <option value="">Select {field.label}</option>
-                          {field.options?.map((option, i) => (
-                            <option key={i} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </select>
+                                  ? formData.paymentTerm
+                                  : formData.language
+                            }
+                            onChange={(e) =>
+                              handleChange(
+                                field.label === "Account Type"
+                                  ? "accountType"
+                                  : field.label === "Payment Term"
+                                    ? "paymentTerm"
+                                    : "language",
+                                e.target.value,
+                              )
+                            }
+                            className={`w-full border rounded-md px-3 py-2 ${
+                              (field.label === "Account Type" &&
+                                errors.accountType) ||
+                              (field.label === "Payment Term" &&
+                                errors.paymentTerm) ||
+                              (field.label === "Language" && errors.language)
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          >
+                            <option value="">Select {field.label}</option>
+                            {field.options?.map((option, i) => (
+                              <option key={i} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </select>
+
+                          {field.label === "Account Type" &&
+                            errors.accountType && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {errors.accountType}
+                              </p>
+                            )}
+                          {field.label === "Payment Term" &&
+                            errors.paymentTerm && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {errors.paymentTerm}
+                              </p>
+                            )}
+                          {field.label === "Language" && errors.language && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.language}
+                            </p>
+                          )}
+                        </>
                       )}
 
                       {field.type === "file" && (
-                        <div>
+                        <>
                           <label className="flex items-center gap-4 border rounded-md px-4 py-2 bg-white cursor-pointer hover:bg-gray-50 w-full sm:w-40">
                             <i className="fa-solid fa-arrow-up-from-bracket text-gray-600"></i>
                             <span className="text-sm text-gray-600">
@@ -500,7 +660,12 @@ export default function NewCustomer() {
                               }
                             />
                           </label>
-                        </div>
+                          {errors.document && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.document}
+                            </p>
+                          )}
+                        </>
                       )}
 
                       {field.addMore && (
@@ -514,17 +679,7 @@ export default function NewCustomer() {
                     </div>
                   ))}
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">
-                      Save
-                    </button>
-                    <button
-                      onClick={() => navigate("/client")}
-                      className="border border-gray-300 px-6 py-2 rounded-md hover:bg-gray-300 transition"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  
                 </div>
               )}
 
@@ -538,30 +693,139 @@ export default function NewCustomer() {
                       <label className="font-medium">{field.label}</label>
 
                       {field.type === "text" && (
-                        <input
-                          type="text"
-                          placeholder={field.placeholder}
-                          className="w-full border rounded-md px-3 py-2"
-                        />
+                        <>
+                          <input
+                            type="text"
+                            placeholder={field.placeholder}
+                            value={
+                              field.label === "Attention"
+                                ? formData.attention
+                                : field.label === "City"
+                                  ? formData.city
+                                  : field.label === "Pincode"
+                                    ? formData.pincode
+                                    : formData.phone
+                            }
+                            onChange={(e) =>
+                              handleChange(
+                                field.label === "Attention"
+                                  ? "attention"
+                                  : field.label === "City"
+                                    ? "city"
+                                    : field.label === "Pincode"
+                                      ? "pincode"
+                                      : "phone",
+                                e.target.value,
+                              )
+                            }
+                            className={`w-full border rounded-md px-3 py-2 ${
+                              (field.label === "Attention" &&
+                                errors.attention) ||
+                              (field.label === "City" && errors.city) ||
+                              (field.label === "Pincode" && errors.pincode) ||
+                              (field.label === "Phone" && errors.phone)
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          />
+                          {field.label === "Attention" && errors.attention && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.attention}
+                            </p>
+                          )}
+                          {field.label === "City" && errors.city && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.city}
+                            </p>
+                          )}
+                          {field.label === "Pincode" && errors.pincode && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.pincode}
+                            </p>
+                          )}
+                          {field.label === "Phone" && errors.phone && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.phone}
+                            </p>
+                          )}
+                        </>
                       )}
 
                       {field.type === "select" && (
-                        <select className="w-full border rounded-md px-3 py-2 bg-white">
-                          <option value="">Select {field.label}</option>
-                          {field.options?.map((opt, i) => (
-                            <option key={i} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
+                        <>
+                          <select
+                            value={
+                              field.label === "Country"
+                                ? formData.country
+                                : formData.state
+                            }
+                            onChange={(e) =>
+                              handleChange(
+                                field.label === "Country" ? "country" : "state",
+                                e.target.value,
+                              )
+                            }
+                            className={`w-full border rounded-md px-3 py-2 bg-white ${
+                              (field.label === "Country" && errors.country) ||
+                              (field.label === "State" && errors.state)
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          >
+                            <option value="">Select {field.label}</option>
+                            {field.options?.map((opt, i) => (
+                              <option key={i} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                          {field.label === "Country" && errors.country && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.country}
+                            </p>
+                          )}
+                          {field.label === "State" && errors.state && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.state}
+                            </p>
+                          )}
+                        </>
                       )}
 
                       {field.type === "textarea" && (
-                        <textarea
-                          placeholder={field.placeholder}
-                          rows={2}
-                          className="w-full border rounded-md px-3 py-2 resize-none"
-                        />
+                        <>
+                          <textarea
+                            placeholder={field.placeholder}
+                            rows={2}
+                            value={
+                              field.key === "addr1"
+                                ? formData.addr1
+                                : formData.addr2
+                            }
+                            onChange={(e) =>
+                              handleChange(
+                                field.key === "addr1" ? "addr1" : "addr2",
+                                e.target.value,
+                              )
+                            }
+                            className={`w-full border rounded-md px-3 py-2 resize-none ${
+                              (field.key === "addr1" && errors.addr1) ||
+                              (field.key === "addr2" && errors.addr2)
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          />
+                          {field.key === "addr1" && errors.addr1 && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.addr1}
+                            </p>
+                          )}
+                          {field.key === "addr2" && errors.addr2 && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.addr2}
+                            </p>
+                          )}
+                        </>
                       )}
 
                       {field.addMore && (
@@ -575,17 +839,7 @@ export default function NewCustomer() {
                     </div>
                   ))}
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">
-                      Save
-                    </button>
-                    <button
-                      onClick={() => navigate("/client")}
-                      className="border border-gray-300 px-6 py-2 rounded-md hover:bg-gray-100 transition"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                 
                 </div>
               )}
 
@@ -602,50 +856,144 @@ export default function NewCustomer() {
                         <div className="flex flex-col sm:flex-row gap-4 lg:col-span-3">
                           {section.fields?.map((f, i) =>
                             f.type === "select" ? (
-                              <select
-                                key={i}
-                                className="border rounded-md px-3 py-2 w-full sm:w-44 bg-white"
-                              >
-                                <option value="">Select</option>
-                                {f.options?.map((opt) => (
-                                  <option key={opt} value={opt}>
-                                    {opt}
-                                  </option>
-                                ))}
-                              </select>
+                              <div key={i} className="w-full sm:w-44">
+                                <select
+                                  value={formData.contactTitle}
+                                  onChange={(e) =>
+                                    handleChange("contactTitle", e.target.value)
+                                  }
+                                  className={`border rounded-md px-3 py-2 w-full bg-white ${
+                                    errors.contactTitle
+                                      ? "border-red-500"
+                                      : "border-gray-300"
+                                  }`}
+                                >
+                                  <option value="">Select</option>
+                                  {f.options?.map((opt) => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                </select>
+                                {errors.contactTitle && (
+                                  <p className="text-red-500 text-xs mt-1">
+                                    {errors.contactTitle}
+                                  </p>
+                                )}
+                              </div>
                             ) : (
-                              <input
-                                key={i}
-                                type="text"
-                                placeholder={f.placeholder}
-                                className="border rounded-md px-3 py-2 w-full"
-                              />
+                              <div key={i} className="w-full">
+                                <input
+                                  type="text"
+                                  placeholder={f.placeholder}
+                                  value={
+                                    f.placeholder === "First name"
+                                      ? formData.contactFirst
+                                      : formData.contactLast
+                                  }
+                                  onChange={(e) =>
+                                    handleChange(
+                                      f.placeholder === "First name"
+                                        ? "contactFirst"
+                                        : "contactLast",
+                                      e.target.value,
+                                    )
+                                  }
+                                  className={`border rounded-md px-3 py-2 w-full ${
+                                    (f.placeholder === "First name" &&
+                                      errors.contactFirst) ||
+                                    (f.placeholder === "Last name" &&
+                                      errors.contactLast)
+                                      ? "border-red-500"
+                                      : "border-gray-300"
+                                  }`}
+                                />
+                                {f.placeholder === "First name" &&
+                                  errors.contactFirst && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                      {errors.contactFirst}
+                                    </p>
+                                  )}
+                                {f.placeholder === "Last name" &&
+                                  errors.contactLast && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                      {errors.contactLast}
+                                    </p>
+                                  )}
+                              </div>
                             ),
                           )}
                         </div>
                       )}
 
                       {section.type === "input" && (
-                        <input
-                          type={section.inputType || "text"}
-                          placeholder={section.placeholder}
-                          className="w-full border rounded-md px-3 py-2"
-                        />
+                        <div className="col-span-1 sm:col-span-3">
+                          <input
+                            type={section.inputType || "text"}
+                            placeholder={section.placeholder}
+                            value={formData.contactEmail}
+                            onChange={(e) =>
+                              handleChange("contactEmail", e.target.value)
+                            }
+                            className={`w-full border rounded-md px-3 py-2 ${
+                              errors.contactEmail
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          />
+                          {errors.contactEmail && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {errors.contactEmail}
+                            </p>
+                          )}
+                        </div>
                       )}
 
                       {section.type === "phone-group" &&
-                        section.fields?.map((f, i) => (
-                          <div key={i} className="relative w-full">
-                            <input
-                              type="text"
-                              placeholder={f.placeholder}
-                              className="w-full border rounded-md px-3 py-2 pr-10"
-                            />
-                            <i
-                              className={`fa-solid ${f.icon} absolute right-3 top-3 text-gray-400`}
-                            ></i>
-                          </div>
-                        ))}
+                        section.fields?.map((f, i) => {
+                          const phoneField =
+                            f.placeholder === "Work Phone"
+                              ? "contactWorkPhone"
+                              : "contactMobile";
+                          return (
+                            <div
+                              key={i}
+                              className="relative w-full col-span-1 sm:col-span-1 lg:col-span-1"
+                            >
+                              <input
+                                type="text"
+                                placeholder={f.placeholder}
+                                value={formData[phoneField]}
+                                onChange={(e) =>
+                                  handleChange(phoneField, e.target.value)
+                                }
+                                className={`w-full border rounded-md px-3 py-2 pr-10 ${
+                                  (phoneField === "contactWorkPhone" &&
+                                    errors.contactWorkPhone) ||
+                                  (phoneField === "contactMobile" &&
+                                    errors.contactMobile)
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                                }`}
+                              />
+                              <i
+                                className={`fa-solid ${f.icon} absolute right-3 top-3 text-gray-400`}
+                              ></i>
+                              {phoneField === "contactWorkPhone" &&
+                                errors.contactWorkPhone && (
+                                  <p className="text-red-500 text-xs mt-1">
+                                    {errors.contactWorkPhone}
+                                  </p>
+                                )}
+                              {phoneField === "contactMobile" &&
+                                errors.contactMobile && (
+                                  <p className="text-red-500 text-xs mt-1">
+                                    {errors.contactMobile}
+                                  </p>
+                                )}
+                            </div>
+                          );
+                        })}
                     </div>
                   ))}
 
@@ -669,17 +1017,7 @@ export default function NewCustomer() {
                     </button>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">
-                      Save
-                    </button>
-                    <button
-                      onClick={() => navigate("/client")}
-                      className="border border-gray-300 px-6 py-2 rounded-md hover:bg-gray-100 transition"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  
                 </div>
               )}
 
@@ -694,21 +1032,29 @@ export default function NewCustomer() {
                       className="w-full min-h-[100px] p-3 border border-gray-300 rounded-md outline-none focus:ring-1 focus:ring-blue-500 resize-y"
                     />
                   </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-100">
-                    <button className="bg-blue-600 text-white px-8 py-2 rounded-md hover:bg-blue-700 transition font-medium">
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate("/client")}
-                      className="border border-gray-300 px-8 py-2 rounded-md hover:bg-gray-50 transition text-gray-700"
-                    >
-                      Cancel
-                    </button>
-                  </div>
                 </div>
               )}
+
+              <div className="flex flex-col sm:flex-row gap-3 py-2 border-t border-b border-gray-100 mt-2">
+                <button
+                  onClick={() => {
+                    if (validateForm()) {
+                      console.log(formData);
+                      alert("Client Saved Successfully");
+                    }
+                  }}
+                  className="bg-blue-600 text-white px-6 py-1 cursor-pointer rounded-md hover:bg-blue-700 transition font-medium"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/client")}
+                  className="border border-gray-300 px-6 py-1 cursor-pointer rounded-md hover:bg-gray-50 transition text-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           </div>
         </div>
