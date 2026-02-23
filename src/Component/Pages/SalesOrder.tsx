@@ -18,6 +18,8 @@ interface SaleOrder {
   PaymentStatus: string;
   Date: string;
 }
+
+
 const SalesOrder = () => {
   const [page, setPage] = useState<"list" | "new">("list");
   const [saleOrders, setSaleOrders] = useState<SaleOrder[]>([]);
@@ -38,6 +40,97 @@ const SalesOrder = () => {
         setLoading(false);
       });
   }, []);
+
+  type FormState = {
+  clientName: string;
+  workType: string;
+  salesOrderNum: string;
+  clientPONumber: string;
+  clientPODate: string;
+  reference: string;
+  salesOrderDate: string;
+  expectedShipmentDate: string;
+  paymentTerms: string;
+  sgst: boolean;
+  cgst: boolean;
+  igst: boolean;
+};
+
+type Errors = Partial<Record<keyof FormState | "tax", string>>;
+const [form, setForm] = useState<FormState>({
+  clientName: "",
+  workType: "",
+  salesOrderNum: "",
+  clientPONumber: "",
+  clientPODate: "",
+  reference: "",
+  salesOrderDate: "",
+  expectedShipmentDate: "",
+  paymentTerms: "",
+  sgst: false,
+  cgst: false,
+  igst: false,
+});
+
+const [errors, setErrors] = useState<Errors>({});
+const handleChange = (
+  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+) => {
+  const { name, value, type } = e.target;
+
+  setForm((prev) => ({
+    ...prev,
+    [name]:
+      type === "checkbox"
+        ? (e.target as HTMLInputElement).checked
+        : value,
+  }));
+
+  setErrors((prev) => ({ ...prev, [name]: "" }));
+};
+const validate = () => {
+  const newErrors: Errors = {};
+
+  if (!form.clientName.trim())
+    newErrors.clientName = "Client name is required";
+
+  if (!form.workType)
+    newErrors.workType = "Work type is required";
+
+  if (!form.salesOrderNum.trim())
+    newErrors.salesOrderNum = "Sales order number is required";
+
+  if (!form.clientPONumber.trim())
+    newErrors.clientPONumber = "Client PO number is required";
+
+  if (!form.clientPODate)
+    newErrors.clientPODate = "Client PO date is required";
+
+   if (!form.reference.trim()) {
+    newErrors.reference = "Reference is required";
+  }
+  
+  if (!form.salesOrderDate)
+    newErrors.salesOrderDate = "Sales order date is required";
+
+  if (!form.expectedShipmentDate)
+    newErrors.expectedShipmentDate =
+      "Expected shipment date is required";
+
+  if (!form.paymentTerms)
+    newErrors.paymentTerms = "Payment terms is required";
+
+  if (!form.sgst && !form.cgst && !form.igst)
+    newErrors.tax = "Select at least one GST option";
+
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
+const handleSave = () => {
+  if (!validate()) return;
+  console.log("VALID FORM DATA:", form);
+};
 
   if (page === "list") {
     return (
@@ -198,100 +291,246 @@ const SalesOrder = () => {
             )}
             <div className="space-y-5 max-w-4xl">
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Client Name</label>
-                <div className="flex">
-                  <input
-                    className="w-full border border-r-0 px-3 py-2 rounded-l-md rounded-r-none"
-                    placeholder="Shree"
-                  />
-                  <button className="bg-blue-600 text-white px-4 rounded-r">
-                    <i className="fa-solid fa-magnifying-glass"></i>
-                  </button>
-                </div>
-              </div>
+  <label className="font-medium">Client Name</label>
+
+  <div>
+    <div className="flex">
+      <input
+        name="clientName"
+        value={form.clientName}
+        onChange={handleChange}
+        className="w-full md:w-[480px] border border-r-0 px-3 py-2 rounded-l-md"
+      />
+
+      <button className="bg-blue-600 text-white px-4 rounded-r">
+        <i className="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+
+    {errors.clientName && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.clientName}
+      </p>
+    )}
+  </div>
+</div>
+
+             
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Work Type</label>
-                <select className="w-full border px-3 py-2 rounded">
-                  <option>Select</option>
-                  <option>Wiring & Panel</option>
-                </select>
-              </div>
+  <label className="font-medium">Work Type</label>
+
+  <div>
+    <select
+      name="workType"
+      value={form.workType}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+    >
+      <option value="">Select</option>
+      <option value="Wiring & Panel">Wiring & Panel</option>
+    </select>
+
+    {errors.workType && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.workType}
+      </p>
+    )}
+  </div>
+</div>
+
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Sales Order Num</label>
-                <input
-                  className="w-full border px-3 py-2 rounded"
-                  placeholder="SO-601"
-                />
-              </div>
+  <label className="font-medium">Sales Order Num</label>
+
+  <div>
+    <input
+      name="salesOrderNum"
+      value={form.salesOrderNum}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+      placeholder="SO-601"
+    />
+
+    {errors.salesOrderNum && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.salesOrderNum}
+      </p>
+    )}
+  </div>
+</div>
+
+
+             <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
+  <label className="font-medium">Client PO Number</label>
+
+  <div>
+    <input
+      name="clientPONumber"
+      value={form.clientPONumber}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+      placeholder="CPO-2211"
+    />
+
+    {errors.clientPONumber && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.clientPONumber}
+      </p>
+    )}
+  </div>
+</div>
+
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Client PO Number</label>
-                <input
-                  className="w-full border px-3 py-2 rounded"
-                  placeholder="CPO-2211"
-                />
-              </div>
+  <label className="font-medium">Client PO Date</label>
+
+  <div>
+    <input
+      type="date"
+      name="clientPODate"
+      value={form.clientPODate}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+    />
+
+    {errors.clientPODate && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.clientPODate}
+      </p>
+    )}
+  </div>
+</div>
+
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Client PO Date</label>
-                <input
-                  type="date"
-                  className="w-full border px-3 py-2 rounded"
-                />
-              </div>
+  <label className="font-medium">Reference</label>
+
+  <div>
+    <input
+      name="reference"
+      value={form.reference}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+      placeholder="Reference Number"
+    />
+     {errors.reference && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.reference}
+      </p>
+    )}
+  </div>
+</div>
+
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Reference</label>
-                <input
-                  className="w-full border px-3 py-2 rounded"
-                  placeholder="Reference Number"
-                />
-              </div>
+  <label className="font-medium">Sales Order Date</label>
+
+  <div>
+    <input
+      type="date"
+      name="salesOrderDate"
+      value={form.salesOrderDate}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+    />
+
+    {errors.salesOrderDate && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.salesOrderDate}
+      </p>
+    )}
+  </div>
+</div>
+
+             <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
+  <label className="font-medium">Expected Shipment Date</label>
+
+  <div>
+    <input
+      type="date"
+      name="expectedShipmentDate"
+      value={form.expectedShipmentDate}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+    />
+
+    {errors.expectedShipmentDate && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.expectedShipmentDate}
+      </p>
+    )}
+  </div>
+</div>
+
+  <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
+  <label className="font-medium">Payment Terms</label>
+
+  <div>
+    <select
+      name="paymentTerms"
+      value={form.paymentTerms}
+      onChange={handleChange}
+      className="w-full md:w-[330px] border px-3 py-2 rounded"
+    >
+      <option value="">Select</option>
+      <option value="Due on Receipt">Due on Receipt</option>
+    </select>
+
+    {errors.paymentTerms && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.paymentTerms}
+      </p>
+    )}
+  </div>
+</div>
 
               <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Sales Order Date</label>
-                <input
-                  type="date"
-                  className="w-full border px-3 py-2 rounded"
-                />
-              </div>
+  <label className="font-medium">GST</label>
 
-              <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Expected Shipment Date</label>
-                <input
-                  type="date"
-                  className="w-full border px-3 py-2 rounded"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">Payment Terms</label>
-                <select className="w-full border px-3 py-2 rounded">
-                  <option>Select</option>
-                  <option>Due on Receipt</option>
-                </select>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6">
-                <label className="font-medium">GST</label>
+  <div>
+    <div className="flex flex-wrap gap-3">
+      <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
+        <input
+          type="checkbox"
+          name="sgst"
+          checked={form.sgst}
+          onChange={handleChange}
+        />
+        <span>SGST</span>
+      </label>
 
-                <div className="flex flex-wrap gap-3">
-                  <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
-                    <input type="checkbox" className="w-5 h-5" />
-                    <span>SGST</span>
-                  </label>
+      <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
+        <input
+          type="checkbox"
+          name="cgst"
+          checked={form.cgst}
+          onChange={handleChange}
+          className="w-5 h-5"
+        />
+        <span>CGST</span>
+      </label>
 
-                  <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
-                    <input type="checkbox" className="w-5 h-5" />
-                    <span>CGST</span>
-                  </label>
+      <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
+        <input
+          type="checkbox"
+          name="igst"
+          checked={form.igst}
+          onChange={handleChange}
+          className="w-5 h-5"
+        />
+        <span>IGST</span>
+      </label>
+    </div>
 
-                  <label className="flex items-center gap-3 border rounded px-4 py-3 cursor-pointer">
-                    <input type="checkbox" className="w-5 h-5" />
-                    <span>IGST</span>
-                  </label>
-                </div>
-              </div>
+    {errors.tax && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.tax}
+      </p>
+    )}
+  </div>
+</div>
+
             </div>
             <div className="mt-10 border rounded overflow-hidden">
               <div className="hidden md:grid grid-cols-10 bg-blue-600 text-white text-sm font-medium px-4 py-3">
@@ -335,7 +574,7 @@ const SalesOrder = () => {
                 New Item
               </button>
             </div>
-            <div className="flex flex-col lg:flex-row justify-center pt-10 gap-8">
+            <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8">
               <div className="w-full lg:w-[420px] bg-gray-100 rounded-lg p-4 sm:p-6">
                 <div className="flex justify-between mb-6">
                   <p className="font-semibold text-lg">Sub Total</p>
@@ -387,23 +626,27 @@ const SalesOrder = () => {
 
             <div className="flex flex-col sm:flex-row justify-around gap-4 mt-10">
               <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
-                <i className="fa-solid fa-clipboard-list"></i> Terms and
+                <i className="fa-solid fa-clipboard-list text-blue-500"></i> Terms and
                 Conditions
               </button>
 
               <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
-                <i className="fa-solid fa-pen-to-square"></i> Add Notes
+                <i className="fa-solid fa-pen-to-square text-blue-500"></i> Add Notes
               </button>
 
               <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
-                <i className="fa-solid fa-paperclip"></i> Attach a File
+                <i className="fa-solid fa-paperclip text-blue-500"></i> Attach a File
               </button>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 mt-8">
-              <button className="bg-blue-600 text-white px-8 py-3 rounded w-full sm:w-auto">
-                Save
-              </button>
+              <button
+  onClick={handleSave}
+  className="bg-blue-600 text-white px-8 py-3 rounded w-full sm:w-auto"
+>
+  Save
+</button>
+
 
               <button
                 onClick={() => setPage("list")}

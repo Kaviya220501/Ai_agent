@@ -7,6 +7,12 @@ import { Challenge } from "./Component/Pages/Challenge";
 import PaymentRecived from "./Component/Pages/PaymentRecived";
 import { ClientInvoice } from "./Component/Pages/ClientInvoice";
 import ClientNote from "./Component/Pages/ClientNote";
+import { PurchaseOrder } from "./Component/Pages/PurchaseOrder";
+import Bills from "./Component/Pages/Bills";
+import { PaymentPaid } from "./Component/Pages/PaymentPaid";
+import SupplierNotes from "./Component/Pages/SupplierNotes"
+import Expenses from "./Component/Pages/Expenses"
+import  Report from "./Component/Pages/Report";
 
 export default function App() {
   return (
@@ -19,6 +25,13 @@ export default function App() {
       <Route path="/payment_recived" element={<PaymentRecived />} />
       <Route path="/client_invoice" element={<ClientInvoice />} />
       <Route path="/client_note" element={<ClientNote />} />
+      <Route path="/purchase-order" element={<PurchaseOrder />} />
+      <Route path="/bills" element={<Bills />} />
+      <Route path="/payment-paid" element={<PaymentPaid />} />
+      <Route path="/supplier-notes" element={<SupplierNotes />} />
+      <Route path="/expenses" element={<Expenses />} />
+      <Route path="/report" element={<Report />} />
+
     </Routes>
   );
 }

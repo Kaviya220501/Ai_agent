@@ -90,6 +90,12 @@ export const ClientInvoice = () => {
     if (!form.billCountry) {
       newErrors.billCountry = "Billing country is required";
     }
+     if (!form.shipCity.trim()) newErrors.shipCity = "City is required";
+
+    if (!form.shipPostal.trim())
+      newErrors.shipPostal = "Postal code is required";
+
+    if (!form.shipState.trim()) newErrors.shipState = "State is required";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -109,7 +115,7 @@ export const ClientInvoice = () => {
                 border border-gray-200 rounded-t-lg bg-white"
         >
           <h2 className="text-lg font-semibold ">
-            All Sales Orders{" "}
+            All Invoice{" "}
             <i
               className={`fa-solid ${
                 saleOrdersOpen ? "fa-chevron-down" : "fa-chevron-up"
@@ -384,10 +390,11 @@ export const ClientInvoice = () => {
                       className="flex-1 outline-none"
                       placeholder="Phone Number"
                     />
+                    </div>
                     {errors.billPhone && (
                       <p className="text-red-500 text-sm">{errors.billPhone}</p>
                     )}
-                  </div>
+              
                   <input
                     className="w-full border-b border-gray-300 py-2 outline-none"
                     placeholder="Your GSTIN (optional)"
@@ -402,28 +409,38 @@ export const ClientInvoice = () => {
                   {errors.billAddress && (
                     <p className="text-red-500 text-sm">{errors.billAddress}</p>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input
-                      name="billCity"
-                      value={form.billCity}
-                      onChange={handleChange}
-                      className="border-b border-gray-300 py-2 outline-none"
-                      placeholder="City"
-                    />
-                    <input
-                      name="billPostal"
-                      value={form.billPostal}
-                      onChange={handleChange}
-                      className="border-b border-gray-300 py-2 outline-none"
-                      placeholder="Postal Code"
-                    />
-                  </div>
-                  {errors.billCity && (
-                    <p className="text-red-500 text-sm">{errors.billCity}</p>
-                  )}
-                  {errors.billPostal && (
-                    <p className="text-red-500 text-sm">{errors.billPostal}</p>
-                  )}
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <div>
+    <input
+      name="billCity"
+      value={form.billCity}
+      onChange={handleChange}
+      className="w-full border-b border-gray-300 py-2 outline-none"
+      placeholder="City"
+    />
+    {errors.billCity && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.billCity}
+      </p>
+    )}
+  </div>
+
+  <div>
+    <input
+      name="billPostal"
+      value={form.billPostal}
+      onChange={handleChange}
+      className="w-full border-b border-gray-300 py-2 outline-none"
+      placeholder="Postal Code"
+    />
+    {errors.billPostal && (
+      <p className="mt-1 text-red-500 text-sm">
+        {errors.billPostal}
+      </p>
+    )}
+  </div>
+</div>
+
                   <input
                     name="billState"
                     value={form.billState}
@@ -525,29 +542,34 @@ export const ClientInvoice = () => {
                     <p className="text-red-500 text-sm">{errors.shipAddress}</p>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input
-                      name="shipCity"
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <div>
+    <input
+       name="shipCity"
                       value={form.shipCity}
-                      onChange={handleChange}
-                      className="border-b border-gray-300 py-2 outline-none"
-                      placeholder="City"
-                    />
-                    <input
-                      name="shipPostal"
-                      value={form.shipPostal}
-                      onChange={handleChange}
-                      className="border-b border-gray-300 py-2 outline-none"
-                      placeholder="Postal Code"
-                    />
-                  </div>
-
-                  {errors.shipCity && (
+      onChange={handleChange}
+      className="w-full border-b border-gray-300 py-2 outline-none"
+      placeholder="City"
+    />
+     {errors.shipCity && (
                     <p className="text-red-500 text-sm">{errors.shipCity}</p>
                   )}
-                  {errors.shipPostal && (
+  </div>
+
+  <div>
+    <input
+      name="shipPostal"
+                      value={form.shipPostal}
+      onChange={handleChange}
+      className="w-full border-b border-gray-300 py-2 outline-none"
+      placeholder="Postal Code"
+    />
+    {errors.shipPostal && (
                     <p className="text-red-500 text-sm">{errors.shipPostal}</p>
                   )}
+  </div>
+</div>
+
 
                   <input
                     name="shipState"
@@ -559,7 +581,6 @@ export const ClientInvoice = () => {
                   {errors.shipState && (
                     <p className="text-red-500 text-sm">{errors.shipState}</p>
                   )}
-
                   <div className="flex items-center">
                     <i className="fa-regular fa-envelope text-2xl pr-2 text-blue-700"></i>
                     <button type="button" className="text-black py-3">
