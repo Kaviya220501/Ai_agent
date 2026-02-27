@@ -1,10 +1,37 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import Sidebar from "../Layouts/Sidebar";
 import TopBar from "../Layouts/TopBar";
 type Errors = {
   [key: string]: string;
 };
-[useState];
+type Country = {
+  name: string;
+  dialCode: string;
+  iso2: string;
+};
+
+type ApiCountry = {
+  name: { common: string };
+  idd?: {
+    root?: string;
+    suffixes?: string[];
+  };
+  cca2: string;
+};
+
+type Item = {
+  poNo: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  hsn: string;
+  cgst: number;
+  sgst: number;
+  rate: number;
+  amount: number;
+};
+
+
 export const PurchaseOrder = () => {
   const [saleOrdersOpen, setSaleOrdersOpen] = useState(true);
   const [page, setPage] = useState<"list" | "new">("list");
@@ -23,12 +50,14 @@ export const PurchaseOrder = () => {
   igst: false,
     billBusiness: "",
     billPhone: "",
-    billCountry: "India",
+    billCountry: "Select Country",
     billGSTIN: "",
     billAddress: "",
     billCity: "",
     billPostal: "",
     billState: "",
+     email: "",
+     pan: "",
     gstin: "",
     shipCountry: "",
     shipBusiness: "",
@@ -37,18 +66,31 @@ export const PurchaseOrder = () => {
     shipCity: "",
     shipPostal: "",
     shipState: "",
+    shipEmail: "",
+  shipPan: "",
   });
+
+  const [items, setItems] = useState<Item[]>([
+  {
+    poNo: "3289765",
+    description: "Wired Cable",
+    unit: "Pcs",
+    quantity: 2,
+    hsn: "62139010",
+    cgst: 6,
+    sgst: 6,
+    rate: 3258,
+    amount: 3258,
+  },
+]);
+
   const [errors, setErrors] = useState<Errors>({});
   const [fileName, setFileName] = useState("Add Attachments");
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    setErrors({ ...errors, [name]: "" });
-  };
-
+  const [showBillEmail, setShowBillEmail] = useState(false);
+const [showBillPan, setShowBillPan] = useState(false);
+const [showShipEmail, setShowShipEmail] = useState(false);
+const [showShipPan, setShowShipPan] = useState(false);
+const [countries, setCountries] = useState<Country[]>([]);
   const validate = () => {
     const newErrors: Errors = {};
 
@@ -122,8 +164,47 @@ export const PurchaseOrder = () => {
       newErrors.shipPostal = "Postal code is required";
     
    if (!form.shipState.trim()) newErrors.shipState = "State is required";
-  
+  if (!form.shipCountry) {
+      newErrors.shipCountry = "Country is required";
+    }
+    if (!form.billCountry) {
+      newErrors.billCountry = "Billing country is required";
+    }
+    if (showShipEmail && !form.shipEmail?.trim())
+  newErrors.shipEmail = "Email is required";
 
+if (showShipPan && !form.shipPan?.trim())
+  newErrors.shipPan = "PAN is required";
+// ✅ BILL EMAIL VALIDATION
+if (showBillEmail) {
+  if (!form.email?.trim())
+    newErrors.email = "Email is required";
+  else if (!/\S+@\S+\.\S+/.test(form.email))
+    newErrors.email = "Invalid email format";
+}
+
+// ✅ BILL PAN VALIDATION
+if (showBillPan) {
+  if (!form.pan?.trim())
+    newErrors.pan = "PAN is required";
+  else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(form.pan))
+    newErrors.pan = "Invalid PAN format";
+}
+// ✅ SHIP EMAIL
+if (showShipEmail) {
+  if (!form.shipEmail?.trim())
+    newErrors.shipEmail = "Email is required";
+  else if (!/\S+@\S+\.\S+/.test(form.shipEmail))
+    newErrors.shipEmail = "Invalid email format";
+}
+
+// ✅ SHIP PAN
+if (showShipPan) {
+  if (!form.shipPan?.trim())
+    newErrors.shipPan = "PAN is required";
+  else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(form.shipPan))
+    newErrors.shipPan = "Invalid PAN format";
+}
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -134,7 +215,77 @@ export const PurchaseOrder = () => {
     alert("Invoice Created Successfully");
   };
  
+useEffect(() => {
+  fetch("https://restcountries.com/v3.1/all?fields=name,idd,cca2")
+    .then((res) => res.json())
+    .then((data: ApiCountry[]) => {
+      const formatted = data
+        .map((c) => {
+          const dial =
+            (c.idd?.root || "") +
+            (c.idd?.suffixes?.[0] || "");
 
+          if (!dial) return null;
+
+          return {
+            name: c.name.common,
+            dialCode: dial,
+            iso2: c.cca2,
+          };
+        })
+        .filter((c): c is Country => c !== null)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      setCountries(formatted);
+    })
+    .catch((err) => console.error(err));
+}, []);
+
+const handleChange = (
+  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+) => {
+  const { name, value } = e.target;
+
+  setForm((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+
+  setErrors((prev) => ({
+    ...prev,
+    [name]: "",
+  }));
+};
+
+const getPhoneMaxLength = (countryName: string) => {
+  if (countryName === "India") return 10;
+  if (countryName === "United States") return 10;
+  if (countryName === "United Kingdom") return 10;
+  if (countryName === "Australia") return 9;
+
+  return 15;
+};
+
+const [showGSTPopup, setShowGSTPopup] = useState(false);
+const [gstValue, setGstValue] = useState("");
+
+const applyGST = () => {
+  const totalGST = Number(gstValue);
+
+  if (!totalGST || totalGST < 0) return;
+
+  const halfGST = totalGST / 2;
+
+  const updatedItems = items.map((item) => ({
+    ...item,
+    cgst: halfGST,
+    sgst: halfGST,
+  }));
+
+  setItems(updatedItems);
+  setShowGSTPopup(false);
+  setGstValue("");
+};
   const renderContent = () => {
     if (page === "list") {
       return (
@@ -439,25 +590,28 @@ export const PurchaseOrder = () => {
                 </h3>
 
                 <div className="space-y-5">
-                  <div>
-                    <select
-                      name="billCountry"
-                      value={form.billCountry}
-                      onChange={handleChange}
-                      onBlur={validate}
-                      className={`w-full border-b py-2 outline-none
-      ${errors.billCountry ? "border-red-500" : "border-gray-300"}`}
-                    >
-                      <option value="">Select Country</option>
-                      <option value="India">India</option>
-                    </select>
+                   <div>
+    <select
+      name="billCountry"
+      value={form.billCountry}
+      onChange={handleChange}
+      className={`w-full border-b py-2 outline-none bg-gray-100
+        ${errors.billCountry ? "border-red-500" : "border-gray-300"}`}
+    >
+      <option value="">Select Country</option>
+      {countries.map((c) => (
+        <option key={c.iso2} value={c.name}>
+          {c.name}
+        </option>
+      ))}
+    </select>
 
-                    {errors.billCountry && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.billCountry}
-                      </p>
-                    )}
-                  </div>
+    {errors.billCountry && (
+      <p className="text-red-500 text-sm mt-1">
+        {errors.billCountry}
+      </p>
+    )}
+  </div>
                   <input
                     name="billBusiness"
                     value={form.billBusiness}
@@ -471,18 +625,30 @@ export const PurchaseOrder = () => {
                     </p>
                   )}
                   <div className="flex gap-3 border-b border-gray-300 py-2">
-                    <span>🇮🇳 +91</span>
-                    <input
-                      name="billPhone"
-                      value={form.billPhone}
-                      onChange={handleChange}
-                      className="flex-1 outline-none"
-                      placeholder="Phone Number"
-                    />
-                      </div>
-                    {errors.billPhone && (
-                      <p className="text-red-500 text-sm">{errors.billPhone}</p>
-                    )}
+    <span>
+      {countries.find(c => c.name === form.billCountry)?.dialCode || "+__"}
+    </span>
+
+   <input
+  name="billPhone"
+  value={form.billPhone}
+  maxLength={getPhoneMaxLength(form.billCountry)}
+  onChange={(e) => {
+    const numbersOnly = e.target.value.replace(/\D/g, "");
+    const maxLength = getPhoneMaxLength(form.billCountry);
+
+    setForm({
+      ...form,
+      billPhone: numbersOnly.slice(0, maxLength),
+    });
+  }}
+  className="flex-1 outline-none"
+  placeholder="Phone Number"
+/>
+  </div>
+  {errors.billPhone && (
+    <p className="text-red-500 text-sm">{errors.billPhone}</p>
+  )}
                 
                   
                   <input
@@ -542,23 +708,68 @@ export const PurchaseOrder = () => {
                     <p className="text-red-500 text-sm">{errors.billState}</p>
                   )}{" "}
                 </div>
-                <div className="flex items-center p-5 pl-0">
-                  <i className="fa-regular fa-envelope text-2xl pr-2 text-blue-700"></i>
-                  <button
-                    onClick={handleSubmit}
-                    className=" text-black  py-3 rounded"
-                  >
-                    {" "}
-                    Add Email
-                  </button>
-                  <i className="fa-regular fa-square-plus text-2xl pl-10 pr-2 text-blue-700" />
-                  <button
-                    onClick={handleSubmit}
-                    className=" text-blackpy-3 rounded"
-                  >
-                    Add Pan
-                  </button>
-                </div>
+                <div className="w-full mt-4">
+
+    <div className="flex flex-col gap-4 mb-4">
+      {showBillEmail && (
+        <div>
+          <input
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full border-b border-gray-300 py-2 outline-none"
+            placeholder="Enter Email"
+          />
+          {errors.email && (
+            <p className="text-red-500 text-sm">{errors.email}</p>
+          )}
+        </div>
+      )}
+
+      {showBillPan && (
+        <div>
+          <input
+            name="pan"
+            value={form.pan}
+            onChange={(e) =>
+              setForm({ ...form, pan: e.target.value.toUpperCase() })
+            }
+            maxLength={10}
+            className="w-full border-b border-gray-300 py-2 outline-none"
+            placeholder="Enter PAN"
+          />
+          {errors.pan && (
+            <p className="text-red-500 text-sm">{errors.pan}</p>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div className="flex gap-6">
+      {!showBillEmail && (
+        <button
+          type="button"
+          onClick={() => setShowBillEmail(true)}
+          className="flex items-center gap-2 text-black"
+        >
+          <i className="fa-regular fa-envelope text-blue-700"></i>
+          Add Email
+        </button>
+      )}
+
+      {!showBillPan && (
+        <button
+          type="button"
+          onClick={() => setShowBillPan(true)}
+          className="flex items-center gap-2 text-black"
+        >
+          <i className="fa-regular fa-square-plus text-blue-700"></i>
+          Add PAN
+        </button>
+      )}
+    </div>
+
+  </div>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-6 bg-gray-100">
@@ -571,23 +782,27 @@ export const PurchaseOrder = () => {
 
                 <div className="space-y-5">
                   <div>
-                    <select
-                      name="shipCountry"
-                      value={form.shipCountry}
-                      onChange={handleChange}
-                      className={`w-full border-b py-2 outline-none
+    <select
+      name="shipCountry"
+      value={form.shipCountry}
+      onChange={handleChange}
+      className={`w-full border-b py-2 outline-none
         ${errors.shipCountry ? "border-red-500" : "border-gray-300"}`}
-                    >
-                      <option value="">Select Country</option>
-                      <option value="India">India</option>
-                    </select>
+    >
+      <option value="">Select Country</option>
+      {countries.map((c) => (
+        <option key={c.iso2} value={c.name}>
+          {c.name}
+        </option>
+      ))}
+    </select>
 
-                    {errors.shipCountry && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.shipCountry}
-                      </p>
-                    )}
-                  </div>
+    {errors.shipCountry && (
+      <p className="text-red-500 text-sm mt-1">
+        {errors.shipCountry}
+      </p>
+    )}
+  </div>
 
                   <input
                     name="shipBusiness"
@@ -602,19 +817,31 @@ export const PurchaseOrder = () => {
                     </p>
                   )}
 
-                  <div className="flex gap-3 border-b border-gray-300 py-2">
-                    <span>🇮🇳 +91</span>
-                    <input
-                      name="shipPhone"
-                      value={form.shipPhone}
-                      onChange={handleChange}
-                      className="flex-1 outline-none"
-                      placeholder="Phone Number"
-                    />
-                  </div>
-                  {errors.shipPhone && (
-                    <p className="text-red-500 text-sm">{errors.shipPhone}</p>
-                  )}
+                 <div className="flex gap-3 border-b border-gray-300 py-2">
+    <span>
+      {countries.find(c => c.name === form.shipCountry)?.dialCode || "+__"}
+    </span>
+
+   <input
+  name="shipPhone"
+  value={form.shipPhone}
+  maxLength={getPhoneMaxLength(form.shipCountry)}
+  onChange={(e) => {
+    const numbersOnly = e.target.value.replace(/\D/g, "");
+    const maxLength = getPhoneMaxLength(form.shipCountry);
+
+    setForm({
+      ...form,
+      shipPhone: numbersOnly.slice(0, maxLength),
+    });
+  }}
+  className="flex-1 outline-none"
+  placeholder="Phone Number"
+/>
+  </div>
+  {errors.shipPhone && (
+    <p className="text-red-500 text-sm">{errors.shipPhone}</p>
+  )}
 
                   <input
                     className="w-full border-b border-gray-300 py-2 outline-none"
@@ -673,17 +900,64 @@ export const PurchaseOrder = () => {
                     <p className="text-red-500 text-sm">{errors.shipState}</p>
                   )}
 
-                  <div className="flex items-center">
-                    <i className="fa-regular fa-envelope text-2xl pr-2 text-blue-700"></i>
-                    <button type="button" className="text-black py-3">
-                      Add Email
-                    </button>
+                  <div className="flex flex-col gap-4 mb-4">
+  {showShipEmail && (
+    <div>
+      <input
+        name="shipEmail"
+        value={form.shipEmail}
+        onChange={handleChange}
+        className="w-full border-b border-gray-300 py-2 outline-none"
+        placeholder="Enter Email"
+      />
+      {errors.shipEmail && (
+        <p className="text-red-500 text-sm">{errors.shipEmail}</p>
+      )}
+    </div>
+  )}
 
-                    <i className="fa-regular fa-square-plus text-2xl pl-10 pr-2 text-blue-700"></i>
-                    <button type="button" className="text-black py-3">
-                      Add PAN
-                    </button>
-                  </div>
+  {showShipPan && (
+    <div>
+      <input
+        name="shipPan"
+        value={form.shipPan}
+        onChange={(e) =>
+          setForm({ ...form, shipPan: e.target.value.toUpperCase() })
+        }
+        maxLength={10}
+        className="w-full border-b border-gray-300 py-2 outline-none"
+        placeholder="Enter PAN"
+      />
+      {errors.shipPan && (
+        <p className="text-red-500 text-sm">{errors.shipPan}</p>
+      )}
+    </div>
+  )}
+</div>
+
+<div className="flex gap-6">
+  {!showShipEmail && (
+    <button
+      type="button"
+      onClick={() => setShowShipEmail(true)}
+      className="flex items-center gap-2 text-black"
+    >
+      <i className="fa-regular fa-envelope text-blue-700"></i>
+      Add Email
+    </button>
+  )}
+
+  {!showShipPan && (
+    <button
+      type="button"
+      onClick={() => setShowShipPan(true)}
+      className="flex items-center gap-2 text-black"
+    >
+      <i className="fa-regular fa-square-plus text-blue-700"></i>
+      Add PAN
+    </button>
+  )}
+</div>
                 </div>
               </div>
             </div>
@@ -694,10 +968,46 @@ export const PurchaseOrder = () => {
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              <button className="flex items-center justify-center gap-3 w-full border border-gray-300 rounded-lg px-6 py-2">
-                <span className="text-blue-600 text-xl">%</span>
-                Edit GST
-              </button>
+                           <button
+  type="button"
+  onClick={() => setShowGSTPopup(true)}
+  className="flex items-center justify-center gap-3 w-full border border-gray-300 rounded-lg px-6 py-2"
+>
+  <span className="text-blue-600 text-xl">%</span>
+  Edit GST
+</button>
+{showGSTPopup && (
+  <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+    <div className="bg-white rounded-lg p-6 w-80 shadow-lg">
+      <h2 className="text-lg font-semibold mb-4">Enter GST %</h2>
+
+      <input
+        type="number"
+        value={gstValue}
+        onChange={(e) => setGstValue(e.target.value)}
+        className="w-full border border-gray-300 rounded px-3 py-2 outline-none"
+        placeholder="Enter GST (e.g. 18)"
+      />
+
+      <div className="flex justify-end gap-3 mt-4">
+        <button
+          onClick={() => setShowGSTPopup(false)}
+          className="px-4 py-1 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={() => applyGST()}
+          className="px-4 py-1 bg-blue-600 text-white rounded"
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
 
               <div className="flex items-center w-full border border-gray-300 rounded-lg px-6 py-2">
                 <span className="mr-6 font-medium">Currency </span>

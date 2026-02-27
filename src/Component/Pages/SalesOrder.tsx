@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Sidebar from "../Layouts/Sidebar";
 import TopBar from "../Layouts/TopBar";
+import '../../App.css' 
 interface SaleOrder {
   id: number;
   ClientName: string;
@@ -24,7 +25,11 @@ const SalesOrder = () => {
   const [page, setPage] = useState<"list" | "new">("list");
   const [saleOrders, setSaleOrders] = useState<SaleOrder[]>([]);
   const [loading, setLoading] = useState(true);
-
+  
+const [editingCell, setEditingCell] = useState<{
+  row: number;
+  field: keyof Item;
+} | null>(null);
   useEffect(() => {
     fetch("http://localhost:3000/SaleOrder")
       .then((res) => {
@@ -131,7 +136,120 @@ const handleSave = () => {
   if (!validate()) return;
   console.log("VALID FORM DATA:", form);
 };
+type Item = {
+  poNo: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  hsn: string;
+  cgst: number;
+  sgst: number;
+  rate: number;
+  amount: number;
+};
+ const generatePo = () => Math.floor(1000000 + Math.random() * 9000000).toString();
 
+  const [items, setItems] = useState<Item[]>([
+    {
+      poNo: generatePo(),
+      description: "Wired Cable",
+      unit: "Pcs",
+      quantity: 2,
+      hsn: "62139010",
+      cgst: 6,
+      sgst: 6,
+      rate: 3258,
+      amount: 7297.92,
+    },
+  ]);
+
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [descriptionBox, setDescriptionBox] = useState("");
+  
+
+  const handleDescriptionChange = (value: string) => {
+    if (selectedIndex === null) return;
+
+    const updated = [...items];
+    updated[selectedIndex].description = value;
+    setItems(updated);
+    setDescriptionBox(value);
+  };
+
+  const handleDuplicate = (index: number) => {
+  const newItem = { ...items[index] };
+  setItems([...items, newItem]);
+};
+
+  const handleAddItem = () => {
+    const newItem: Item = {
+      poNo: generatePo(),
+      description: "Enter Description",
+      unit: "Enter Unit",
+      quantity: 0,
+      hsn: "Enter HSN",
+      cgst: 0,
+      sgst: 0,
+      rate: 0,
+      amount: 0,
+    };
+
+    setItems([...items, newItem]);
+  };
+ const updateItem = (
+  index: number,
+  field: keyof Item,
+  value: string | number
+) => {
+  const updated = [...items];
+
+  updated[index] = {
+    ...updated[index],
+    [field]: value,
+  };
+
+  const quantity = Number(updated[index].quantity) || 0;
+  const rate = Number(updated[index].rate) || 0;
+  const cgst = Number(updated[index].cgst) || 0;
+  const sgst = Number(updated[index].sgst) || 0;
+
+  const base = quantity * rate;
+  const cgstAmount = (base * cgst) / 100;
+  const sgstAmount = (base * sgst) / 100;
+
+  updated[index].amount = base + cgstAmount + sgstAmount;
+
+  setItems(updated);
+};
+
+const [discount, setDiscount] = useState("");
+const [discountType, setDiscountType] = useState("%");
+const [taxRate, setTaxRate] = useState(0);
+const [adjustment, setAdjustment] = useState("");
+
+const subTotal = items.reduce((total, item) => {
+  return total + Number(item.amount || 0);
+}, 0);
+
+let discountValue = 0;
+
+if (discountType === "%") {
+  discountValue = (subTotal * Number(discount || 0)) / 100;
+} else {
+  discountValue = Number(discount || 0);
+}
+
+const taxableAmount = subTotal - discountValue;
+const taxValue = (taxableAmount * taxRate) / 100;
+
+const adjustmentValue = Number(adjustment || 0);
+
+const finalTotal =
+  taxableAmount + taxValue + adjustmentValue;
+const handleRemove = (index: number) => {
+  const updated = items.filter((_, i) => i !== index);
+  setItems(updated);
+};
   if (page === "list") {
     return (
       <div className="flex h-screen overflow-hidden bg-gray-100">
@@ -506,7 +624,7 @@ const handleSave = () => {
           name="cgst"
           checked={form.cgst}
           onChange={handleChange}
-          className="w-5 h-5"
+          className=""
         />
         <span>CGST</span>
       </label>
@@ -517,7 +635,7 @@ const handleSave = () => {
           name="igst"
           checked={form.igst}
           onChange={handleChange}
-          className="w-5 h-5"
+          className=""
         />
         <span>IGST</span>
       </label>
@@ -532,109 +650,227 @@ const handleSave = () => {
 </div>
 
             </div>
-            <div className="mt-10 border rounded overflow-hidden">
-              <div className="hidden md:grid grid-cols-10 bg-blue-600 text-white text-sm font-medium px-4 py-3">
-                <div>PO No.</div>
-                <div className="col-span-2">Description</div>
-                <div>Unit</div>
-                <div>Quantity</div>
-                <div>HSN/SAC</div>
-                <div>CGST</div>
-                <div>SGST</div>
-                <div>Rate</div>
-                <div>Amount</div>
-              </div>
+        <div className="mt-10 border rounded overflow-hidden">
 
-              <div className="grid grid-cols-2 md:grid-cols-10 gap-2 px-4 py-4 text-sm border-t items-center">
-                <div>3289765</div>
-                <div className="col-span-2">Wired Cable</div>
-                <div>Pcs</div>
-                <div>2</div>
-                <div>62139010</div>
-                <div>6%</div>
-                <div>6%</div>
-                <div>₹3,258</div>
-                <div>₹3,258</div>
-              </div>
+  <div className="overflow-x-auto hide-scrollbar">
 
-              <div className="p-4 bg-gray-50 flex justify-between items-start gap-6">
-                <textarea
-                  className="border p-3 rounded w-1/2 text-sm"
-                  placeholder="Enter Description"
-                />
-                <button className="flex items-center gap-2 text-gray-700 mt-2">
-                  <i className="fa-regular fa-clone"></i> Duplicate
-                </button>
-              </div>
+    <div className="grid grid-cols-11 min-w-[1100px] bg-blue-600 text-white text-sm font-medium px-7 py-3">
+      <div>PO No.</div>
+      <div className="col-span-2">Description</div>
+      <div>Unit</div>
+      <div>Quantity</div>
+      <div>HSN/SAC</div>
+      <div>CGST</div>
+      <div>SGST</div>
+      <div>Rate</div>
+      <div>Amount</div>
+      <div></div>
+    </div>
+
+    {items.map((item, index) => (
+      <div
+        key={index}
+        className="grid grid-cols-11 min-w-[1100px] gap-2 px-7 py-3 text-sm border-t items-center"
+      >
+        <div>{item.poNo}</div>
+
+        {(
+          [
+            "description",
+            "unit",
+            "quantity",
+            "hsn",
+            "cgst",
+            "sgst",
+            "rate",
+          ] as (keyof Item)[]
+        ).map((field) => {
+          const isEditing =
+            editingCell?.row === index &&
+            editingCell?.field === field;
+
+          const isNumberField =
+            field === "quantity" ||
+            field === "cgst" ||
+            field === "sgst" ||
+            field === "rate";
+
+          const isDescription = field === "description";
+
+          return isEditing ? (
+            <input
+              key={field}
+              autoFocus
+              type={isNumberField ? "number" : "text"}
+              className={` py-1 border border-blue-500 rounded outline-none w-full ${
+                isDescription ? "col-span-2" : ""
+              }`}
+              value={item[field]}
+              onChange={(e) =>
+                updateItem(
+                  index,
+                  field,
+                  isNumberField
+                    ? Number(e.target.value)
+                    : e.target.value
+                )
+              }
+              onBlur={() => setEditingCell(null)}
+            />
+          ) : (
+            <div
+              key={field}
+              className={`py-1 cursor-pointer ${
+                isDescription ? "col-span-2" : ""
+              }`}
+              onClick={() =>
+                setEditingCell({ row: index, field })
+              }
+            >
+              {field === "rate"
+                ? `₹${item[field]}`
+                : field === "cgst" || field === "sgst"
+                ? `${item[field]}%`
+                : item[field]}
             </div>
+          );
+        })}
 
-            <div className="mt-6 border-2 border-dashed border-gray-300 rounded p-4 text-center">
-              <button className="flex items-center gap-2 mx-auto text-black-600 font-medium">
-                <i className="fa-regular fa-square-plus text-red-800"></i> Add
-                New Item
-              </button>
-            </div>
-            <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8">
-              <div className="w-full lg:w-[420px] bg-gray-100 rounded-lg p-4 sm:p-6">
-                <div className="flex justify-between mb-6">
-                  <p className="font-semibold text-lg">Sub Total</p>
-                  <p className="font-semibold text-lg">₹3,258</p>
-                </div>
+        <div className="font-medium">₹{item.amount}</div>
 
-                <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
-                  <p>Add Discount</p>
-                  <div className="flex border rounded overflow-hidden">
-                    <input
-                      type="text"
-                      className="w-full px-3 py-2 outline-none"
-                    />
-                    <select className="px-3 py-2 bg-gray-200 outline-none">
-                      <option>%</option>
-                      <option>₹</option>
-                    </select>
-                  </div>
-                  <p className="text-right text-gray-500">0.00</p>
-                </div>
+        <div className="flex justify-center">
+          <button
+            onClick={() => handleRemove(index)}
+            className="text-red-600 hover:text-red-400 text-lg"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    ))}
 
-                <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
-                  <p>Select Tax</p>
-                  <select className="border rounded px-3 py-2 outline-none">
-                    <option>Select a Tax</option>
-                    <option>GST 18%</option>
-                    <option>GST 12%</option>
-                  </select>
-                  <p className="text-right text-gray-500">0.00</p>
-                </div>
+  </div>
 
-                <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-6">
-                  <p>Adjustment</p>
-                  <input
-                    type="text"
-                    className="w-full border rounded px-3 py-2 outline-none"
-                  />
-                  <span />
-                </div>
+  <div className="p-4 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
+    <textarea
+      value={descriptionBox}
+      onChange={(e) =>
+        handleDescriptionChange(e.target.value)
+      }
+      className="border p-3 rounded w-full md:w-1/2 text-sm"
+      placeholder="Enter Description"
+    />
 
-                <hr className="my-4" />
+    <button
+      onClick={() => handleDuplicate(items.length - 1)}
+      className="flex items-center gap-2 text-gray-700"
+    >
+      Duplicate
+    </button>
+  </div>
 
-                <div className="flex justify-between">
-                  <p className="font-semibold text-lg">Total</p>
-                  <p className="font-semibold text-lg">₹3,258</p>
-                </div>
-              </div>
-            </div>
+</div>
+
+      <div className="mt-6 border-2 border-dashed border-gray-300 rounded p-1 text-center">
+        <button
+          onClick={handleAddItem}
+          className="flex items-center gap-2 mx-auto font-medium"
+        >
+          <i className="fa-regular fa-square-plus text-red-800"></i>
+          Add New Item
+        </button>
+      </div>
+           <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8 px-4">
+
+  <div className="w-full lg:w-[420px] bg-gray-100 rounded-lg p-4 sm:p-6">
+
+    <div className="flex justify-between mb-6">
+      <p className="font-semibold text-base sm:text-lg">Sub Total</p>
+      <p className="font-semibold text-base sm:text-lg">
+        ₹{subTotal.toLocaleString()}
+      </p>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-4">
+      <p className="text-sm sm:text-base">Add Discount</p>
+
+      <div className="flex border rounded overflow-hidden w-full">
+        <input
+          type="number"
+          value={discount}
+          onChange={(e) => setDiscount(e.target.value)}
+          className="w-full px-3 py-2 outline-none bg-white"
+        />
+        <select
+          value={discountType}
+          onChange={(e) => setDiscountType(e.target.value)}
+          className="px-3 py-2 bg-gray-200 outline-none"
+        >
+          <option value="%">%</option>
+          <option value="₹">₹</option>
+        </select>
+      </div>
+
+      <p className="text-right text-gray-500 text-sm sm:text-base">
+        ₹{discountValue.toFixed(2)}
+      </p>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-4">
+      <p className="text-sm sm:text-base">Select Tax</p>
+
+      <select
+        onChange={(e) => setTaxRate(Number(e.target.value))}
+        className="border rounded px-3 py-2 outline-none w-full bg-white"
+      >
+        <option value={0}>Select a Tax</option>
+        <option value={18}>GST 18%</option>
+        <option value={12}>GST 12%</option>
+      </select>
+
+      <p className="text-right text-gray-500 text-sm sm:text-base">
+        ₹{taxValue.toFixed(2)}
+      </p>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-6">
+      <p className="text-sm sm:text-base">Adjustment</p>
+
+      <input
+        type="number"
+        value={adjustment}
+        onChange={(e) => setAdjustment(e.target.value)}
+        className="w-full border rounded px-3 py-2 outline-none bg-white"
+      />
+
+      <span className="hidden sm:block" />
+    </div>
+
+    <hr className="my-4" />
+
+    <div className="flex justify-between">
+      <p className="font-semibold text-base sm:text-lg">Total</p>
+      <p className="font-semibold text-base sm:text-lg">
+        ₹{finalTotal.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+        })}
+      </p>
+    </div>
+
+  </div>
+</div>
 
             <div className="flex flex-col sm:flex-row justify-around gap-4 mt-10">
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
+              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
                 <i className="fa-solid fa-clipboard-list text-blue-500"></i> Terms and
                 Conditions
               </button>
 
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
+              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
                 <i className="fa-solid fa-pen-to-square text-blue-500"></i> Add Notes
               </button>
 
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
+              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
                 <i className="fa-solid fa-paperclip text-blue-500"></i> Attach a File
               </button>
             </div>
