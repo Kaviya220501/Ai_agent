@@ -420,7 +420,19 @@ const [popupSection, setPopupSection] = useState<
   };
  
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
+const [showAdjustment, setShowAdjustment] = useState(false);
+const [discount, setDiscount] = useState("");
+const [discountType, setDiscountType] = useState("%");
+const [adjustment, setAdjustment] = useState("");
+const discountNumber = Number(discount) || 0;
+const adjustmentNumber = Number(adjustment) || 0;
 
+const discountValue =
+  discountType === "%"
+    ? (grandTotal * discountNumber) / 100
+    : discountNumber;
+    const finalTotal =
+  grandTotal - discountValue + adjustmentNumber;
   const renderContent = () => {
     if (page === "list") {
       return (
@@ -1252,7 +1264,7 @@ const [popupSection, setPopupSection] = useState<
                     ) : (
                       <div
   onClick={(e) => {
-    e.stopPropagation();   // 🔥 ADD THIS
+    e.stopPropagation();   
     setEditingCell({ row: index, field: "description" });
   }}
   className="cursor-pointer"
@@ -1308,12 +1320,15 @@ const [popupSection, setPopupSection] = useState<
          <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8">
   <div className="w-full lg:w-[420px] rounded-lg p-4 sm:p-6 bg-white shadow-sm">
 
-    <div className="flex justify-center mb-6">
-      <p>
-        <i className="fa-regular fa-square-plus text-red-800"></i>
-        {" "}Add Discount/Additional Charges
-      </p>
-    </div>
+    <div
+  onClick={() => setShowAdjustment(!showAdjustment)}
+  className="flex justify-center mb-6 cursor-pointer"
+>
+  <p className="flex items-center gap-2">
+    <i className="fa-regular fa-square-plus text-red-800"></i>
+    Add Discount / Additional Charges
+  </p>
+</div>
 
     <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
   <p>Amount</p>
@@ -1336,13 +1351,56 @@ const [popupSection, setPopupSection] = useState<
       </p>
       <span />
     </div>
+    {showAdjustment && (
+  <>
+    {/* Discount */}
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-4">
+      <p className="text-sm sm:text-base">Add Discount</p>
+
+      <div className="flex border rounded overflow-hidden w-full">
+        <input
+          type="number"
+          value={discount}
+          onChange={(e) => setDiscount(e.target.value)}
+          className="w-full px-3 py-2 outline-none bg-white"
+        />
+        <select
+          value={discountType}
+          onChange={(e) => setDiscountType(e.target.value)}
+          className="px-3 py-2 bg-gray-200 outline-none"
+        >
+          <option value="%">%</option>
+          <option value="₹">₹</option>
+        </select>
+      </div>
+
+      <p className="text-right text-gray-500 text-sm sm:text-base">
+        ₹{discountValue.toFixed(2)}
+      </p>
+    </div>
+
+    {/* Additional Charges */}
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-6">
+      <p className="text-sm sm:text-base">Additional Charges</p>
+
+      <input
+        type="number"
+        value={adjustment}
+        onChange={(e) => setAdjustment(e.target.value)}
+        className="w-full border rounded px-3 py-2 outline-none bg-white"
+      />
+
+      <span className="hidden sm:block" />
+    </div>
+  </>
+)}
 
     <hr className="my-4" />
 
     <div className="flex justify-between">
       <p className="font-semibold text-lg">Total INR</p>
       <p className="font-semibold text-lg">
-        {`${selectedCurrency?.symbol || "₹"} ${grandTotal.toFixed(2)}`}
+        {`${selectedCurrency?.symbol || "₹"} ${finalTotal.toFixed(2)}`}
       </p>
     </div>
 
@@ -1363,7 +1421,6 @@ const [popupSection, setPopupSection] = useState<
   <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
     <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-6 relative">
 
-      {/* Header */}
       <div className="flex justify-between items-center border-b pb-3 mb-4">
         <h2 className="text-xl font-semibold">Terms & Conditions</h2>
         <button
@@ -1374,7 +1431,6 @@ const [popupSection, setPopupSection] = useState<
         </button>
       </div>
 
-      {/* Scrollable Content */}
       <div className="max-h-[400px] overflow-y-auto text-sm text-gray-700 space-y-4 pr-2">
 
         <p className="font-medium">

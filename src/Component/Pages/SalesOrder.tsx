@@ -250,6 +250,16 @@ const handleRemove = (index: number) => {
   const updated = items.filter((_, i) => i !== index);
   setItems(updated);
 };
+
+const [showTermsPopup, setShowTermsPopup] = useState(false);
+const [agreeTerms, setAgreeTerms] = useState(false);
+
+const [showNotesPopup, setShowNotesPopup] = useState(false);
+const [notes, setNotes] = useState("");
+const [tempNotes, setTempNotes] = useState("");
+
+  const [fileName, setFileName] = useState("Attach a File");
+
   if (page === "list") {
     return (
       <div className="flex h-screen overflow-hidden bg-gray-100">
@@ -861,18 +871,201 @@ const handleRemove = (index: number) => {
 </div>
 
             <div className="flex flex-col sm:flex-row justify-around gap-4 mt-10">
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
-                <i className="fa-solid fa-clipboard-list text-blue-500"></i> Terms and
-                Conditions
-              </button>
+              <div className="flex flex-col sm:flex-row justify-around gap-4 mt-10">
+            <button
+  type="button"
+  onClick={() => setShowTermsPopup(true)}
+  className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto"
+>
+  <i className="fa-solid fa-clipboard-list text-blue-500"></i>
+  Terms and Conditions
+</button>
 
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
-                <i className="fa-solid fa-pen-to-square text-blue-500"></i> Add Notes
-              </button>
+{showTermsPopup && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-6 relative">
 
-              <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
-                <i className="fa-solid fa-paperclip text-blue-500"></i> Attach a File
-              </button>
+      <div className="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 className="text-xl font-semibold">Terms & Conditions</h2>
+        <button
+          onClick={() => setShowTermsPopup(false)}
+          className="text-gray-500 hover:text-red-500 text-xl"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div className="max-h-[400px] overflow-y-auto text-sm text-gray-700 space-y-4 pr-2">
+
+        <p className="font-medium">
+          Last Updated: 23-01-2026 | 12:25:41
+        </p>
+
+        <p>
+          These Terms and Conditions, together with our Privacy Policy and any other applicable policies, constitute a legally binding agreement between <strong>Trionova Technologies Private Limited Company</strong> and user.
+        </p>
+
+        <p>
+          By accessing our website or using any of our Services, you acknowledge that you have read, understood, and agreed to comply with these Terms.
+        </p>
+
+        <h3 className="font-semibold mt-4">1. Eligibility and User Responsibilities</h3>
+        <p>
+          To access or use our Services, you must provide accurate and up-to-date information.
+        </p>
+
+        <h3 className="font-semibold mt-4">2. Service Usage and Limitations</h3>
+        <p>
+          Information provided is for general informational purposes only.
+        </p>
+
+        <h3 className="font-semibold mt-4">3. Intellectual Property</h3>
+        <p>
+          All content and materials are the exclusive property of Trionova Technologies Pvt Ltd.
+        </p>
+
+        <h3 className="font-semibold mt-4">4. Third-Party Links</h3>
+        <p>
+          We are not responsible for third-party websites linked from our platform.
+        </p>
+
+        <h3 className="font-semibold mt-4">5. Payments and Refunds</h3>
+        <p>
+          Refunds will be processed as per specific Service policies.
+        </p>
+
+        <h3 className="font-semibold mt-4">6. Disclaimer and Limitation of Liability</h3>
+        <p>
+          We disclaim liability for any errors or damages arising from use of our Services.
+        </p>
+
+        <h3 className="font-semibold mt-4">7. Governing Law and Jurisdiction</h3>
+        <p>
+          These Terms shall be governed by the laws of India. Jurisdiction: Chennai, Tamil Nadu.
+        </p>
+
+        <h3 className="font-semibold mt-4">8. Contact Information</h3>
+        <p>
+          For any queries, contact us through the details provided on our website.
+        </p>
+
+      </div>
+
+      <div className="flex items-center gap-2 mt-6">
+        <input
+          type="checkbox"
+          checked={agreeTerms}
+          onChange={(e) => setAgreeTerms(e.target.checked)}
+        />
+        <label className="text-sm">
+          I agree to the Terms and Conditions
+        </label>
+      </div>
+
+      <div className="flex justify-end gap-3 mt-6">
+        <button
+          onClick={() => setShowTermsPopup(false)}
+          className="px-4 py-2 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          disabled={!agreeTerms}
+          onClick={() => {
+            setShowTermsPopup(false);
+          }}
+          className={`px-4 py-2 rounded text-white ${
+            agreeTerms ? "bg-blue-600" : "bg-gray-400 cursor-not-allowed"
+          }`}
+        >
+          Accept
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+<button
+  type="button"
+  onClick={() => {
+    setTempNotes(notes);
+    setShowNotesPopup(true);
+  }}
+  className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto"
+>
+  <i className="fa-solid fa-pen-to-square text-blue-500"></i>
+  Add Notes
+</button>
+
+{showNotesPopup && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div className="bg-white w-full max-w-xl rounded-lg shadow-lg p-6">
+
+      {/* Header */}
+      <div className="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 className="text-lg font-semibold">Add Notes</h2>
+        <button
+          onClick={() => setShowNotesPopup(false)}
+          className="text-gray-500 hover:text-red-500 text-xl"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Textarea */}
+      <textarea
+        value={tempNotes}
+        onChange={(e) => setTempNotes(e.target.value)}
+        rows={6}
+        className="w-full border rounded p-3 outline-none resize-none"
+        placeholder="Enter your notes here..."
+      />
+
+      {/* Footer */}
+      <div className="flex justify-end gap-3 mt-4">
+        <button
+          onClick={() => setShowNotesPopup(false)}
+          className="px-4 py-2 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={() => {
+            setNotes(tempNotes);
+            setShowNotesPopup(false);
+          }}
+          className="px-4 py-2 bg-blue-600 text-white rounded"
+        >
+          Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+            <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
+              <i className="fa-solid fa-table-list text-blue-500"></i> Select
+              Template
+            </button>
+
+            <label className="flex items-center justify-center border rounded px-6 py-1 cursor-pointer">
+              <i className="fa-solid fa-paperclip text-blue-500 pr-2"></i>
+              {fileName}
+
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) =>
+                  setFileName(e.target.files?.[0]?.name || "Upload File")
+                }
+              />
+            </label>
+          </div>
+
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 mt-8">

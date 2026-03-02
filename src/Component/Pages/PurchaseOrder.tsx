@@ -4,19 +4,13 @@ import TopBar from "../Layouts/TopBar";
 type Errors = {
   [key: string]: string;
 };
-type Country = {
-  name: string;
-  dialCode: string;
-  iso2: string;
-};
 
-type ApiCountry = {
-  name: { common: string };
-  idd?: {
-    root?: string;
-    suffixes?: string[];
-  };
-  cca2: string;
+type CustomField = {
+  id: number;
+  label: string;
+  type: "text" | "number" | "email";
+  value: string;
+  error?: string;
 };
 
 type Item = {
@@ -29,6 +23,19 @@ type Item = {
   sgst: number;
   rate: number;
   amount: number;
+};
+type Country = {
+  name: string;
+  dialCode: string;
+  iso2: string;
+};
+type ApiCountry = {
+  name: { common: string };
+  idd?: {
+    root?: string;
+    suffixes?: string[];
+  };
+  cca2: string;
 };
 
 
@@ -241,6 +248,8 @@ useEffect(() => {
     .catch((err) => console.error(err));
 }, []);
 
+
+
 const handleChange = (
   e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
 ) => {
@@ -257,8 +266,80 @@ const handleChange = (
   }));
 };
 
-const getPhoneMaxLength = (countryName: string) => {
+
+const [showTermsPopup, setShowTermsPopup] = useState(false);
+const [agreeTerms, setAgreeTerms] = useState(false);
+
+const [showNotesPopup, setShowNotesPopup] = useState(false);
+const [notes, setNotes] = useState("");
+const [tempNotes, setTempNotes] = useState("");
+
+const [popupSection, setPopupSection] = useState<
+  "customField" | "other" | null
+>(null);
+ 
+  const [newFieldLabel, setNewFieldLabel] = useState("");
+  const [newFieldType, setNewFieldType] = useState<"text" | "number">("text");
+ 
+ const handleAddCustomField = () => {
+  if (!newFieldLabel.trim()) return;
+
+  const newField: CustomField = {
+    id: Date.now(),
+    label: newFieldLabel,
+    type: newFieldType,
+    value: "",
+  };
+
+  setCustomFields((prev) => [...prev, newField]);
+
+  setNewFieldLabel("");
+  setNewFieldType("text");
+  setPopupSection(null);
+};
+ 
+ 
+  const [customFields, setCustomFields] = useState<CustomField[]>([]);
+
+   const [selectedCurrency, setSelectedCurrency] = useState<{
+    code: string;
+    symbol: string;
+  } | null>(null);
+
+  const [currencies, setCurrencies] = useState<
+    { code: string; name: string; symbol: string }[]
+  >([]);
+
+   useEffect(() => {
+    fetch("https://restcountries.com/v3.1/all?fields=currencies")
+      .then((res) => res.json())
+      .then((data) => {
+        const currencyMap = new Map();
+ 
+        data.forEach((country: any) => {
+          if (country.currencies) {
+            Object.entries(country.currencies).forEach(
+              ([code, details]: any) => {
+                currencyMap.set(code, {
+                  code,
+                  name: details.name,
+                  symbol: details.symbol || "",
+                });
+              },
+            );
+          }
+        });
+ 
+        const uniqueCurrencies = Array.from(currencyMap.values()).sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+ 
+        setCurrencies(uniqueCurrencies);
+      });
+  }, []);
+    const getPhoneMaxLength = (countryName: string) => {
   if (countryName === "India") return 10;
+
   if (countryName === "United States") return 10;
   if (countryName === "United Kingdom") return 10;
   if (countryName === "Australia") return 9;
@@ -286,6 +367,94 @@ const applyGST = () => {
   setShowGSTPopup(false);
   setGstValue("");
 };
+
+ const handleDuplicate = (index: number) => {
+  const newItem = { ...items[index] };
+  setItems([...items, newItem]);
+};
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [descriptionBox, setDescriptionBox] = useState("");
+  
+  const handleDescriptionChange = (value: string) => {
+    if (selectedIndex === null) return;
+
+    const updated = [...items];
+    updated[selectedIndex].description = value;
+    setItems(updated);
+    setDescriptionBox(value);
+  };
+
+  const handleRemove = (index: number) => {
+  setItems(items.filter((_, i) => i !== index));
+};
+
+const [editingCell, setEditingCell] = useState<{
+  row: number;
+  field: keyof Item;
+} | null>(null);
+
+const updateItem = <K extends keyof Item>(
+  index: number,
+  field: K,
+  value: Item[K]
+) => {
+  const updatedItems = [...items];
+
+  updatedItems[index] = {
+    ...updatedItems[index],
+    [field]: value,
+  };
+
+  const item = updatedItems[index];
+  item.amount = item.quantity * item.rate;
+
+  setItems(updatedItems);
+};
+
+const handleAddItem = () => {
+    const newItem: Item = {
+      poNo: generatePo(),
+      description: "Enter Description",
+      unit: "Enter Unit",
+      quantity: 0,
+      hsn: "Enter HSN",
+      cgst: 0,
+      sgst: 0,
+      rate: 0,
+      amount: 0,
+    };
+
+    setItems([...items, newItem]);
+  };
+  const generatePo = () =>
+  Math.floor(1000000 + Math.random() * 9000000).toString();
+
+  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+
+const totalCGST = items.reduce(
+  (sum, item) => sum + (item.amount * item.cgst) / 100,
+  0
+);
+
+const totalSGST = items.reduce(
+  (sum, item) => sum + (item.amount * item.sgst) / 100,
+  0
+);
+
+const grandTotal = totalAmount + totalCGST + totalSGST;
+const [showAdjustment, setShowAdjustment] = useState(false);
+const [discount, setDiscount] = useState("");
+const [discountType, setDiscountType] = useState("%");
+const [adjustment, setAdjustment] = useState("");
+const discountNumber = Number(discount) || 0;
+const adjustmentNumber = Number(adjustment) || 0;
+
+const discountValue =
+  discountType === "%"
+    ? (grandTotal * discountNumber) / 100
+    : discountNumber;
+    const finalTotal =
+  grandTotal - discountValue + adjustmentNumber;
   const renderContent = () => {
     if (page === "list") {
       return (
@@ -529,7 +698,7 @@ const applyGST = () => {
           name="cgst"
           checked={form.cgst}
           onChange={handleChange}
-          className="w-5 h-5"
+          
         />
         <span>CGST</span>
       </label>
@@ -540,7 +709,6 @@ const applyGST = () => {
           name="igst"
           checked={form.igst}
           onChange={handleChange}
-          className="w-5 h-5"
         />
         <span>IGST</span>
       </label>
@@ -570,15 +738,109 @@ const applyGST = () => {
     )}
   </div>
 </div>
+ 
 </div>
+  {customFields.map((field) => (
+  <div
+    key={field.id}
+    className="grid grid-cols-1 md:grid-cols-[220px_1fr] items-start md:items-center gap-2 md:gap-6 mt-3"
+  >
+    <label className="font-medium">{field.label}</label>
+
+    <div>
+      <input
+        type={field.type}
+        value={field.value}
+        placeholder={field.label}
+        onChange={(e) =>
+          setCustomFields((prev) =>
+            prev.map((f) =>
+              f.id === field.id ? { ...f, value: e.target.value } : f
+            )
+          )
+        }
+        className={`w-full md:w-[330px] border px-3 py-2 rounded ${
+          field.error ? "border-red-500" : ""
+        }`}
+      />
+
+      {field.error && (
+        <p className="mt-1 text-red-500 text-sm">{field.error}</p>
+      )}
+    </div>
+  </div>
+))}
+ 
             </div>
 
             <div className="pt-6">
-              <button className="flex items-center gap-2 font-medium">
-                <i className="fa-regular fa-square-plus text-red-800 text-2xl"></i>
-                Add New Item
-              </button>
-            </div>
+            <button
+  type="button"
+  onClick={() => setPopupSection("customField")}
+ className="flex items-center gap-2 text-black-600 font-medium"
+>
+  <i className="fa-regular fa-square-plus text-red-800"></i>
+  Add New Item
+</button>
+          </div>
+          {popupSection === "customField" &&  (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+                  <div className="bg-white w-[400px] rounded-lg shadow-lg p-6">
+                    <h2 className="text-lg font-semibold mb-4">
+                      Create Custom Field
+                    </h2>
+ 
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium">
+                          Field Name
+                        </label>
+                        <input
+                          type="text"
+                          value={newFieldLabel}
+                          onChange={(e) => setNewFieldLabel(e.target.value)}
+                          placeholder="Enter field name"
+                          className="w-full border rounded-md px-3 py-2 mt-1 border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-600"
+                        />
+                      </div>
+ 
+                      <div>
+                        <label className="text-sm font-medium">
+                          Field Type
+                        </label>
+                        <select
+                          value={newFieldType}
+                          onChange={(e) =>
+                            setNewFieldType(e.target.value as "text" | "number")
+                          }
+                          className="w-full border rounded-md px-3 py-2 mt-1 border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-600"
+                        >
+                          <option value="text">Text</option>
+                          <option value="number">Number</option>
+                        </select>
+                      </div>
+                    </div>
+ 
+                    <div className="flex justify-end gap-3 mt-6">
+                      <button
+                        type="button"
+                        onClick={() => setPopupSection(null)}
+                        className="px-4 py-2 border rounded-md cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+ 
+                      <button
+                        type="button"
+                        onClick={handleAddCustomField}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-md cursor-pointer"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
               <div className="border border-gray-200 rounded-lg p-6 bg-gray-100">
@@ -961,10 +1223,10 @@ const applyGST = () => {
                 </div>
               </div>
             </div>
-             <div className="pt-6">
+             <div className="pt-3">
               <button className="flex items-center gap-2 font-medium">
                 <i className="fa-regular fa-square-plus text-red-800 text-2xl"></i>
-                Add New Item
+                Add Shipping Details
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
@@ -1009,109 +1271,421 @@ const applyGST = () => {
 )}
 
 
-              <div className="flex items-center w-full border border-gray-300 rounded-lg px-6 py-2">
+               <div className="flex items-center w-full border border-gray-300 rounded-lg px-6 py-2">
                 <span className="mr-6 font-medium">Currency </span>
-                <select className="flex-1 outline-none">
-                  <option>Indian Rupee (INR, ₹)</option>
+                 <select
+                  className="flex-1 outline-none"
+                  onChange={(e) => {
+                    const currency = currencies.find(
+                      (c) => c.code === e.target.value,
+                    );
+                    setSelectedCurrency(currency || null);
+                  }}
+                >
+                  <option value="">Select Currency</option>
+                  {currencies.map((currency) => (
+                    <option key={currency.code} value={currency.code}>
+                      {currency.name} ({currency.code}
+                      {currency.symbol ? `, ${currency.symbol}` : ""})
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 border rounded overflow-x-auto">
-            <div className="min-w-[900px]">
-              <div className="grid grid-cols-10 bg-blue-600 text-white text-sm font-medium px-4 py-3">
-                <div>PO No.</div>
-                <div className="col-span-2">Description</div>
-                <div>Unit</div>
-                <div>Quantity</div>
-                <div>HSN/SAC</div>
-                <div>CGST</div>
-                <div>SGST</div>
-                <div>Rate</div>
-                <div>Amount</div>
-              </div>
+           <div className="mt-10 border rounded overflow-hidden">
+            <div className="overflow-x-auto hide-scrollbar">
+             <div className="grid grid-cols-11 min-w-[1100px] bg-blue-600 text-white text-sm font-medium px-7 py-3">
+  <div>PO No.</div>
+  <div className="col-span-2">Description</div>
+  <div>Unit</div>
+  <div>Quantity</div>
+  <div>HSN/SAC</div>
+  <div>CGST</div>
+  <div>SGST</div>
+  <div>Rate</div>
+  <div>Amount</div>
+  <div></div>
+</div>
 
-              <div className="grid grid-cols-10 gap-2 px-4 py-4 text-sm border-t items-center">
-                <div>3289765</div>
-                <div className="col-span-2">Wired Cable</div>
-                <div>Pcs</div>
-                <div>2</div>
-                <div>62139010</div>
-                <div>6%</div>
-                <div>6%</div>
-                <div>₹3,258</div>
-                <div>₹3,258</div>
-              </div>
+              {items.map((item, index) => (
+                <div
+                  key={index}
+className="grid grid-cols-11 min-w-[1100px] px-7 py-3 text-sm border-t items-center"                >
+                  <div>{item.poNo}</div>
 
-              <div className="p-4 bg-gray-50 flex justify-between items-start gap-6">
-                <textarea
-                  className="border p-3 rounded sm:w-1/2 md:w-1/3  text-sm"
-                  placeholder="Enter Description"
-                />
-                <button className="flex items-center gap-2 text-gray-700 mt-2">
-                  <i className="fa-regular fa-clone"></i> Duplicate
-                </button>
-              </div>
+                  {(
+                    [
+                      "description",
+                      "unit",
+                      "quantity",
+                      "hsn",
+                      "cgst",
+                      "sgst",
+                      "rate",
+                    ] as (keyof Item)[]
+                  ).map((field) => {
+                    const isEditing =
+                      editingCell?.row === index &&
+                      editingCell?.field === field;
+
+                    const isNumberField =
+                      field === "quantity" ||
+                      field === "cgst" ||
+                      field === "sgst" ||
+                      field === "rate";
+
+                    const isDescription = field === "description";
+
+                    return isEditing ? (
+                      <input
+                        key={field}
+                        autoFocus
+                        type={isNumberField ? "number" : "text"}
+                        className={`py-1 border border-blue-500 rounded outline-none w-full ${
+                          isDescription ? "col-span-2" : ""
+                        }`}
+                        value={item[field]}
+                        onChange={(e) =>
+                          updateItem(
+                            index,
+                            field,
+                            isNumberField
+                              ? Number(e.target.value)
+                              : e.target.value,
+                          )
+                        }
+                        onBlur={() => setEditingCell(null)}
+                      />
+                    ) : (
+                     <div
+  onClick={(e) => {
+    e.stopPropagation();
+    setEditingCell({ row: index, field });
+  }}
+  className={`cursor-pointer ${isDescription ? "col-span-2" : ""}`}
+>
+                        {field === "rate"
+                          ? `${selectedCurrency?.symbol || "₹"} ${item[field]}`
+                          : field === "cgst" || field === "sgst"
+                            ? `${item[field]}%`
+                            : item[field]}
+                      </div>
+                    );
+                  })}
+
+                  <div className="font-medium">{selectedCurrency?.symbol || "₹"} {item.amount.toFixed(2)}</div>
+
+                  <div className="flex justify-center">
+                    <button
+                      onClick={() => handleRemove(index)}
+                      className="text-red-600 hover:text-red-400 text-lg"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="p-4 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
+              <textarea
+                value={descriptionBox}
+                onChange={(e) => handleDescriptionChange(e.target.value)}
+                className="border p-3 rounded w-full md:w-1/2 text-sm"
+                placeholder="Enter Description"
+              />
+
+              <button
+                onClick={() => handleDuplicate(items.length - 1)}
+                className="flex items-center gap-2 text-gray-700"
+              >
+                Duplicate
+              </button>
             </div>
           </div>
 
-          <div className="mt-6 border-2 border-dashed border-gray-300 rounded p-4 text-center">
-            <button className="flex items-center gap-2 mx-auto text-black-600 font-medium">
+          <div className="mt-6 border-2 border-dashed border-gray-300 rounded p-1 text-center">
+            <button
+              onClick={handleAddItem}
+              className="flex items-center gap-2 mx-auto text-black-600 font-medium"
+            >
               <i className="fa-regular fa-square-plus text-red-800"></i> Add New
               Item
             </button>
           </div>
-          <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8">
-            <div className="w-full lg:w-[420px] rounded-lg p-4 sm:p-6">
-              <div className="flex justify-center mb-6">
-                <p>
-                  <i className="fa-regular fa-square-plus text-red-800"></i> Add
-                  Discount/Additional Charges
-                </p>
-              </div>
+            <div className="flex flex-col lg:flex-row justify-end pt-10 gap-8">
+  <div className="w-full lg:w-[420px] rounded-lg p-4 sm:p-6 bg-white shadow-sm">
 
-              <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
-                <p>Amount</p>
-                <p className="text-right">₹144.00</p>
-              </div>
+    <div
+  onClick={() => setShowAdjustment(!showAdjustment)}
+  className="flex justify-center mb-6 cursor-pointer"
+>
+  <p className="flex items-center gap-2">
+    <i className="fa-regular fa-square-plus text-red-800"></i>
+    Add Discount / Additional Charges
+  </p>
+</div>
 
-              <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
-                <p>CGST</p>
-                <p className="text-right">₹12.96</p>
-              </div>
+    <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
+  <p>Amount</p>
+  <p className="text-right">
+    {`${selectedCurrency?.symbol || "₹"} ${totalAmount.toFixed(2)}`}
+  </p>
+</div>
 
-              <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-6">
-                <p>SGST</p>
-                <p className="text-right">₹12.96</p>
+    <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-4">
+      <p>CGST</p>
+      <p className="text-right">
+        {`${selectedCurrency?.symbol || "₹"} ${totalCGST.toFixed(2)}`}
+      </p>
+    </div>
 
-                <span />
-              </div>
+    <div className="grid grid-cols-[1fr_1.2fr_auto] gap-4 items-center mb-6">
+      <p>SGST</p>
+      <p className="text-right">
+        {`${selectedCurrency?.symbol || "₹"} ${totalSGST.toFixed(2)}`}
+      </p>
+      <span />
+    </div>
+    {showAdjustment && (
+  <>
+    {/* Discount */}
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-4">
+      <p className="text-sm sm:text-base">Add Discount</p>
 
-              <hr className="my-4" />
+      <div className="flex border rounded overflow-hidden w-full">
+        <input
+          type="number"
+          value={discount}
+          onChange={(e) => setDiscount(e.target.value)}
+          className="w-full px-3 py-2 outline-none bg-white"
+        />
+        <select
+          value={discountType}
+          onChange={(e) => setDiscountType(e.target.value)}
+          className="px-3 py-2 bg-gray-200 outline-none"
+        >
+          <option value="%">%</option>
+          <option value="₹">₹</option>
+        </select>
+      </div>
 
-              <div className="flex justify-between">
-                <p className="font-semibold text-lg">Total INR</p>
-                <p className="font-semibold text-lg">₹169.92</p>
-              </div>
-            </div>
-          </div>
-          <div className="text-right pr-6">
-            <p>Show Total In Words</p>
-          </div>
+      <p className="text-right text-gray-500 text-sm sm:text-base">
+        ₹{discountValue.toFixed(2)}
+      </p>
+    </div>
+
+    {/* Additional Charges */}
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-6">
+      <p className="text-sm sm:text-base">Additional Charges</p>
+
+      <input
+        type="number"
+        value={adjustment}
+        onChange={(e) => setAdjustment(e.target.value)}
+        className="w-full border rounded px-3 py-2 outline-none bg-white"
+      />
+
+      <span className="hidden sm:block" />
+    </div>
+  </>
+)}
+
+    <hr className="my-4" />
+
+    <div className="flex justify-between">
+      <p className="font-semibold text-lg">Total INR</p>
+      <p className="font-semibold text-lg">
+        {`${selectedCurrency?.symbol || "₹"} ${finalTotal.toFixed(2)}`}
+      </p>
+    </div>
+
+  </div>
+</div>
 
           <div className="flex flex-col sm:flex-row justify-around gap-4 mt-10">
-            <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
-              <i className="fa-solid fa-clipboard-list text-blue-500"></i> Add Terms
-              and Conditions
+            <button
+  type="button"
+  onClick={() => setShowTermsPopup(true)}
+  className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto"
+>
+  <i className="fa-solid fa-clipboard-list text-blue-500"></i>
+  Terms and Conditions
+</button>
+
+{showTermsPopup && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-6 relative">
+
+      <div className="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 className="text-xl font-semibold">Terms & Conditions</h2>
+        <button
+          onClick={() => setShowTermsPopup(false)}
+          className="text-gray-500 hover:text-red-500 text-xl"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div className="max-h-[400px] overflow-y-auto text-sm text-gray-700 space-y-4 pr-2">
+
+        <p className="font-medium">
+          Last Updated: 23-01-2026 | 12:25:41
+        </p>
+
+        <p>
+          These Terms and Conditions, together with our Privacy Policy and any other applicable policies, constitute a legally binding agreement between <strong>Trionova Technologies Private Limited Company</strong> and user.
+        </p>
+
+        <p>
+          By accessing our website or using any of our Services, you acknowledge that you have read, understood, and agreed to comply with these Terms.
+        </p>
+
+        <h3 className="font-semibold mt-4">1. Eligibility and User Responsibilities</h3>
+        <p>
+          To access or use our Services, you must provide accurate and up-to-date information.
+        </p>
+
+        <h3 className="font-semibold mt-4">2. Service Usage and Limitations</h3>
+        <p>
+          Information provided is for general informational purposes only.
+        </p>
+
+        <h3 className="font-semibold mt-4">3. Intellectual Property</h3>
+        <p>
+          All content and materials are the exclusive property of Trionova Technologies Pvt Ltd.
+        </p>
+
+        <h3 className="font-semibold mt-4">4. Third-Party Links</h3>
+        <p>
+          We are not responsible for third-party websites linked from our platform.
+        </p>
+
+        <h3 className="font-semibold mt-4">5. Payments and Refunds</h3>
+        <p>
+          Refunds will be processed as per specific Service policies.
+        </p>
+
+        <h3 className="font-semibold mt-4">6. Disclaimer and Limitation of Liability</h3>
+        <p>
+          We disclaim liability for any errors or damages arising from use of our Services.
+        </p>
+
+        <h3 className="font-semibold mt-4">7. Governing Law and Jurisdiction</h3>
+        <p>
+          These Terms shall be governed by the laws of India. Jurisdiction: Chennai, Tamil Nadu.
+        </p>
+
+        <h3 className="font-semibold mt-4">8. Contact Information</h3>
+        <p>
+          For any queries, contact us through the details provided on our website.
+        </p>
+
+      </div>
+
+      <div className="flex items-center gap-2 mt-6">
+        <input
+          type="checkbox"
+          checked={agreeTerms}
+          onChange={(e) => setAgreeTerms(e.target.checked)}
+        />
+        <label className="text-sm">
+          I agree to the Terms and Conditions
+        </label>
+      </div>
+
+      <div className="flex justify-end gap-3 mt-6">
+        <button
+          onClick={() => setShowTermsPopup(false)}
+          className="px-4 py-2 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          disabled={!agreeTerms}
+          onClick={() => {
+            setShowTermsPopup(false);
+          }}
+          className={`px-4 py-2 rounded text-white ${
+            agreeTerms ? "bg-blue-600" : "bg-gray-400 cursor-not-allowed"
+          }`}
+        >
+          Accept
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+<button
+  type="button"
+  onClick={() => {
+    setTempNotes(notes);
+    setShowNotesPopup(true);
+  }}
+  className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto"
+>
+  <i className="fa-solid fa-pen-to-square text-blue-500"></i>
+  Add Notes
+</button>
+
+{showNotesPopup && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div className="bg-white w-full max-w-xl rounded-lg shadow-lg p-6">
+
+      {/* Header */}
+      <div className="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 className="text-lg font-semibold">Add Notes</h2>
+        <button
+          onClick={() => setShowNotesPopup(false)}
+          className="text-gray-500 hover:text-red-500 text-xl"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Textarea */}
+      <textarea
+        value={tempNotes}
+        onChange={(e) => setTempNotes(e.target.value)}
+        rows={6}
+        className="w-full border rounded p-3 outline-none resize-none"
+        placeholder="Enter your notes here..."
+      />
+
+      {/* Footer */}
+      <div className="flex justify-end gap-3 mt-4">
+        <button
+          onClick={() => setShowNotesPopup(false)}
+          className="px-4 py-2 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={() => {
+            setNotes(tempNotes);
+            setShowNotesPopup(false);
+          }}
+          className="px-4 py-2 bg-blue-600 text-white rounded"
+        >
+          Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+            <button className="flex items-center justify-center gap-2 border rounded px-6 py-1 w-full sm:w-auto">
+              <i className="fa-solid fa-table-list text-blue-500"></i> Select
+              Template
             </button>
 
-            <button className="flex items-center justify-center gap-2 border rounded px-6 py-3 w-full sm:w-auto">
-              <i className="fa-solid fa-pen-to-square text-blue-500"></i> Add
-              Notes
-            </button>
-
-            <label className="flex items-center justify-center border rounded px-6 py-3 cursor-pointer">
+            <label className="flex items-center justify-center border rounded px-6 py-1 cursor-pointer">
               <i className="fa-solid fa-paperclip text-blue-500 pr-2"></i>
               {fileName}
 
