@@ -10,12 +10,13 @@ import ClientNote from "./Component/Pages/ClientNote";
 import { PurchaseOrder } from "./Component/Pages/PurchaseOrder";
 import Bills from "./Component/Pages/Bills";
 import { PaymentPaid } from "./Component/Pages/PaymentPaid";
-import SupplierNotes from "./Component/Pages/SupplierNotes"
-import Expenses from "./Component/Pages/Expenses"
-import  Report from "./Component/Pages/Report";
+import SupplierNotes from "./Component/Pages/SupplierNotes";
+import Expenses from "./Component/Pages/Expenses";
+import Report from "./Component/Pages/Report";
 import Supplier from "./Component/Pages/Supplier";
 import Document from "./Component/Pages/Documents";
 import Machinery from "./Component/Pages/Machinery";
+import Profile from "./Component/Pages/Profile";
 
 export default function App() {
   return (
@@ -24,7 +25,7 @@ export default function App() {
       <Route path="/NewCustomer" element={<NewCustomer />} />
       <Route path="/client" element={<Client />} />
       <Route path="/salesorder" element={<SalesOrder />} />
-      <Route path="/challenge" element={<Challenge />} />
+      <Route path="/challan" element={<Challenge />} />
       <Route path="/payment_recived" element={<PaymentRecived />} />
       <Route path="/client_invoice" element={<ClientInvoice />} />
       <Route path="/client_note" element={<ClientNote />} />
@@ -34,10 +35,10 @@ export default function App() {
       <Route path="/supplier-notes" element={<SupplierNotes />} />
       <Route path="/expenses" element={<Expenses />} />
       <Route path="/report" element={<Report />} />
-       <Route path="/Supplier" element={<Supplier />} />
-        <Route path="/document" element={<Document />} />
-         <Route path="/machinery" element={<Machinery />} />
-
+      <Route path="/Supplier" element={<Supplier />} />
+      <Route path="/document" element={<Document />} />
+      <Route path="/machinery" element={<Machinery />} />
+      <Route path="/profile" element={<Profile />} />
     </Routes>
   );
 }

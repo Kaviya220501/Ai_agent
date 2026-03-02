@@ -18,8 +18,38 @@ type FormDataType = {
 
 type ErrorType = Partial<Record<keyof FormDataType, string>>;
 
+type CustomField = {
+  id: number;
+  label: string;
+  type: "text" | "number" | "email";
+  value: string;
+};
 export default function Machinery() {
   const [isNew, setIsNew] = useState(false);
+  const [popupSection, setPopupSection] = useState<"other" | null>(null);
+  const [customFields, setCustomFields] = useState<CustomField[]>([]);
+
+  const [newFieldLabel, setNewFieldLabel] = useState("");
+  const [newFieldType, setNewFieldType] = useState<"text" | "number">("text");
+
+  const handleAddCustomField = () => {
+    if (!newFieldLabel.trim()) return;
+
+    const newField: CustomField = {
+      id: Date.now(),
+      label: newFieldLabel,
+      type: newFieldType,
+      value: "",
+    };
+
+    if (popupSection === "other") {
+      setCustomFields((prev) => [...prev, newField]);
+    }
+
+    setNewFieldLabel("");
+    setNewFieldType("text");
+    setPopupSection(null);
+  };
 
   const [formData, setFormData] = useState<FormDataType>({
     Name: "",
@@ -121,6 +151,19 @@ export default function Machinery() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setAttachments(file);
+    e.target.value = "";
+  };
+
+  const handleRemoveFile = () => {
+    setAttachments(null);
+  };
+  const [attachments, setAttachments] = useState<File | null>(null);
+
   const renderContent = () => {
     if (isNew) {
       return (
@@ -135,7 +178,10 @@ export default function Machinery() {
 
           <div className="p-8 space-y-2">
             <div className="lg:hidden mb-4">
-              <button className="flex items-center gap-2 rounded-md hover:bg-red-50 transition whitespace-nowrap">
+              <button
+                onClick={() => setPopupSection("other")}
+                className="flex items-center gap-2 rounded-md hover:bg-red-50 transition whitespace-nowrap"
+              >
                 <span className="text-lg p-1 rounded leading-none border border-red-500">
                   <i className="fa-solid fa-plus text-red-500"></i>
                 </span>
@@ -157,7 +203,6 @@ export default function Machinery() {
                     <input
                       placeholder={field.placeholder}
                       type="text"
-                      
                       onChange={(e) => {
                         setFormData({
                           ...formData,
@@ -288,7 +333,10 @@ export default function Machinery() {
 
                 {index === 0 && field.addMore && (
                   <div className="hidden lg:flex items-center lg:col-span-1">
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-red-50 transition whitespace-nowrap">
+                    <button
+                      onClick={() => setPopupSection("other")}
+                      className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-red-50 transition whitespace-nowrap"
+                    >
                       <span className="text-lg p-1 rounded leading-none border border-red-500">
                         <i className="fa-solid fa-plus text-red-500"></i>
                       </span>
@@ -299,12 +347,57 @@ export default function Machinery() {
               </div>
             ))}
 
-            <div>
-              <label className="flex items-center gap-4 border rounded-md px-4 py-2 bg-white cursor-pointer hover:bg-gray-50 w-full sm:w-45 border-gray-400">
+            {customFields.map((field) => (
+              <div
+                key={field.id}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-4 lg:gap-6 mt-3"
+              >
+                <label className="font-medium">{field.label}</label>
+
+                <input
+                  type={field.type}
+                  value={field.value}
+                  placeholder={field.label}
+                  onChange={(e) =>
+                    setCustomFields((prev) =>
+                      prev.map((f) =>
+                        f.id === field.id ? { ...f, value: e.target.value } : f,
+                      ),
+                    )
+                  }
+                  className="w-full border rounded-md px-3 py-2 border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-400"
+                />
+              </div>
+            ))}
+
+            <div className="space-y-3m flex">
+              <label className="flex items-center gap-4 border rounded-md px-4 py-2 bg-white cursor-pointer hover:bg-gray-50 w-full sm:w-45 h-10 border-gray-400">
                 <i className="fa-solid fa-paperclip text-blue-600"></i>
                 <span className="text-sm text-gray-600">Add Attachments</span>
-                <input type="file" className="hidden" />
+                <input
+                  type="file"
+                  multiple
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
               </label>
+
+              {attachments && (
+                <div className="mt-2 max-w-[40%]">
+                  <div className="flex items-center justify-between bg-gray-100 border border-gray-300 rounded px-2 py-1 text-xs">
+                    <span className="truncate text-gray-700">
+                      {attachments.name}
+                    </span>
+
+                    <button
+                      onClick={handleRemoveFile}
+                      className="text-red-500 hover:text-red-700 ml-2"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-4 pt-4">
@@ -325,6 +418,61 @@ export default function Machinery() {
                 Cancel
               </button>
             </div>
+
+            {popupSection && (
+              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+                <div className="bg-white w-[400px] rounded-lg shadow-lg p-6">
+                  <h2 className="text-lg font-semibold mb-4">
+                    Create Custom Field
+                  </h2>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-sm font-medium">Field Name</label>
+                      <input
+                        type="text"
+                        value={newFieldLabel}
+                        onChange={(e) => setNewFieldLabel(e.target.value)}
+                        placeholder="Enter field name"
+                        className="w-full border rounded-md px-3 py-2 mt-1 border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-600"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium">Field Type</label>
+                      <select
+                        value={newFieldType}
+                        onChange={(e) =>
+                          setNewFieldType(e.target.value as "text" | "number")
+                        }
+                        className="w-full border rounded-md px-3 py-2 mt-1 border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-600"
+                      >
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-3 mt-6">
+                    <button
+                      type="button"
+                      onClick={() => setPopupSection(null)}
+                      className="px-4 py-2 border rounded-md cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleAddCustomField}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-md cursor-pointer"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       );

@@ -6,11 +6,11 @@ type FormDataType = {
   ClientPO: string;
   ExpenseType: string;
   ClientName: string;
-  Status:string;
-  Project:string;
+  Status: string;
+  Project: string;
   date: string;
   itemDescription: string;
-}
+};
 
 type ErrorType = Partial<FormDataType>;
 
@@ -20,9 +20,9 @@ export default function ClientNote() {
   const [formData, setFormData] = useState<FormDataType>({
     ClientPO: "",
     ExpenseType: "",
-    ClientName:"",
-    Status:"",
-    Project:"",
+    ClientName: "",
+    Status: "",
+    Project: "",
     date: "",
     itemDescription: "",
   });
@@ -37,24 +37,24 @@ export default function ClientNote() {
       options: ["Bright Cables"],
       addMore: true,
     },
-     {
+    {
       label: "Expense Type",
       name: "ExpenseType",
       type: "select",
       options: ["Food"],
     },
-     {
+    {
       label: "Client Name",
       name: "ClientName",
       type: "text",
       placeholder: "Client Name",
     },
 
-     {
+    {
       label: "Status",
       name: "Status",
       type: "select",
-      options: ["In Progress","In Pending"],
+      options: ["In Progress", "In Pending"],
     },
 
     {
@@ -64,9 +64,9 @@ export default function ClientNote() {
       placeholder: "Location of erection work",
     },
 
-         { label: "PO Date", name: "date", type: "date" },
+    { label: "PO Date", name: "date", type: "date" },
 
-     {
+    {
       label: "Add Description",
       name: "itemDescription",
       type: "text",
@@ -83,10 +83,8 @@ export default function ClientNote() {
       newErrors.ExpenseType = "Expense Type No is required";
     if (!formData.ClientName)
       newErrors.ClientName = "Client Name No is required";
-    if (!formData.Status)
-      newErrors.Status = "Status is required";
-    if (!formData.Project)
-      newErrors.Project = "Project is required";
+    if (!formData.Status) newErrors.Status = "Status is required";
+    if (!formData.Project) newErrors.Project = "Project is required";
 
     if (!formData.itemDescription)
       newErrors.itemDescription = "Item Description is required";
@@ -96,19 +94,30 @@ export default function ClientNote() {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+  const [attachments, setAttachments] = useState<File[]>([]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const fileArray = Array.from(files);
+    setAttachments((prev) => [...prev, ...fileArray]);
+    e.target.value = "";
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const renderContent = () => {
     if (isNew) {
       return (
         <div className="bg-white border border-gray-300 rounded-lg shadow">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-4 sm:px-6 py-4 border-b border-gray-300">
-            <h2 className="text-base sm:text-lg font-semibold">
-              Add Expense
-            </h2>
+            <h2 className="text-base sm:text-lg font-semibold">Add Expense</h2>
           </div>
 
           <div className="p-8 space-y-2">
-
             {otherFields.map((field, index) => (
               <div
                 key={index}
@@ -121,7 +130,7 @@ export default function ClientNote() {
                 <div className="flex flex-col w-full lg:col-span-1">
                   {field.type === "text" && (
                     <input
-                    placeholder={field.placeholder}
+                      placeholder={field.placeholder}
                       type="text"
                       value={formData[field.name as keyof FormDataType]}
                       onChange={(e) => {
@@ -129,7 +138,7 @@ export default function ClientNote() {
                           ...formData,
                           [field.name]: e.target.value,
                         });
-                        
+
                         setErrors((prev) => {
                           const updated = { ...prev };
                           delete updated[field.name as keyof FormDataType];
@@ -200,7 +209,7 @@ export default function ClientNote() {
 
                   {field.type === "textarea" && (
                     <textarea
-                     placeholder={field.placeholder}
+                      placeholder={field.placeholder}
                       value={formData[field.name as keyof FormDataType]}
                       onChange={(e) => {
                         setFormData({
@@ -228,27 +237,46 @@ export default function ClientNote() {
                     </p>
                   )}
                 </div>
-
               </div>
             ))}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-4 lg:gap-6">
-  
-  {/* Label */}
-  <label className="font-medium lg:col-span-1">
-    Document
-  </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-4 lg:gap-6">
+              <label className="font-medium lg:col-span-1">Document</label>
 
-  {/* File Input */}
-  <div className="flex flex-col w-full lg:col-span-1">
-    <label className="flex items-center gap-3 border rounded-md px-4 py-2 bg-white cursor-pointer hover:bg-gray-50 border-gray-300">
-<i className="fa-solid fa-upload text-gray-600"></i>   
-   <span className="text-sm text-gray-600">Upload File</span>
-      <input type="file" className="hidden" />
-    </label>
-  </div>
+              <div className="flex flex-col w-full lg:col-span-1">
+                <label className="flex items-center gap-3 border rounded-md px-4 py-2 bg-white cursor-pointer hover:bg-gray-50 border-gray-300">
+                  <i className="fa-solid fa-upload text-gray-600"></i>
+                  <span className="text-sm text-gray-600">Upload File</span>
+                  <input
+                  type="file"
+                  multiple
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                </label>
+                {attachments.length > 0 && (
+                <div className="mt-2 space-y-1 max-w-[40%]">
+                  {attachments.map((file, index) => (
+                    <div
+                      key={index}
+                      className="flex  items-center justify-between bg-gray-100 border border-gray-300 rounded px-2 py-1 text-xs"
+                    >
+                      <span className="truncate text-gray-700">
+                        {file.name}
+                      </span>
 
-</div>
+                      <button
+                        onClick={() => handleRemoveFile(index)}
+                        className="text-red-500 hover:text-red-700 ml-2"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              </div>
+            </div>
 
             <div className="flex gap-4 pt-4">
               <button
@@ -261,7 +289,10 @@ export default function ClientNote() {
               >
                 Save
               </button>
-              <button onClick={()=>setIsNew(false)} className="border cursor-pointer border-gray-300 px-6 py-2 rounded-md hover:bg-gray-100">
+              <button
+                onClick={() => setIsNew(false)}
+                className="border cursor-pointer border-gray-300 px-6 py-2 rounded-md hover:bg-gray-100"
+              >
                 Cancel
               </button>
             </div>

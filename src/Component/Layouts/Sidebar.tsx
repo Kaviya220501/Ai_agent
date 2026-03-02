@@ -37,7 +37,7 @@ const handleNavigation = (path?: string) => {
         { title: "Client", path: "/client" },
         { title: "Sales Orders",path:"/salesorder" },
         { title: "Client Invoice", path:"/client_invoice" },
-        { title: "Delivery Challange", path:"/challenge" },
+        { title: "Delivery Challan", path:"/challan" },
         { title: "Payment Received",path:"/payment_recived" },
         { title: "Credit Notes", path:"/client_note" },
       ],
@@ -72,14 +72,14 @@ const handleNavigation = (path?: string) => {
   return (
     <>
       <div
-        className={`lg:hidden fixed top-1/2 -translate-y-1/2 z-50 transition-left duration-300 ease-in-out ${isMobileOpen ? "left-60" : "left-0"}`}
+        className={` fixed top-1/2 -translate-y-1/2 z-50 transition-left duration-300 ease-in-out ${isMobileOpen ? "left-62" : "left-0"}`}
         onClick={() => setIsMobileOpen(!isMobileOpen)}
       >
         <div className="bg-[#21163C] text-white p-2 rounded-r-full shadow-lg cursor-pointer">
           <i
             className={`fa-solid ${
               isMobileOpen
-                ? "fa-circle-chevron-left left-9"
+                ? "fa-circle-chevron-left left-12"
                 : "fa-circle-chevron-right"
             } text-2xl`}
           ></i>
@@ -87,9 +87,9 @@ const handleNavigation = (path?: string) => {
       </div>
 
       <div
-        className={`fixed lg:static top-0 left-0 h-screen w-64 transform transition-transform duration-300 z-40
+        className={`fixed top-0 left-0 h-screen w-64 transform transition-transform duration-300 z-40
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
+        `}
       >
         <div className="w-64 h-full text-gray-300 flex flex-col">
           <div className="flex items-center bg-[#181C2E] gap-3 px-5 py-4 cursor-pointer">
