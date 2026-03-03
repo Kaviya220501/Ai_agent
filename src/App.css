@@ -6,3 +6,23 @@
   -ms-overflow-style: none;  
   scrollbar-width: none;     
 }
+.pdf-only {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    margin: 0;
+  }
+  .pdf-only {
+    display: flex !important;
+  }
+  .invoice-print {
+    width: 800px;      
+    margin: 0 auto;    
+  }
+
+  
+}
