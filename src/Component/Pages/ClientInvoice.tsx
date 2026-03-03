@@ -524,13 +524,13 @@ export const ClientInvoice = () => {
           </div>
         </div>
 
-        <div className="bg-white mx-3  sm:mx-6 my-4 p-4 sm:p-6 border border-gray-200 rounded shadow-sm overflow-x-hidden">
+        <div className="bg-white mx-3 sm:mx-6 my-4 p-4 sm:p-6 border border-gray-200 rounded shadow-sm overflow-x-hidden">
           {page === "new" && (
             <h2 className="no-print -mx-4 sm:-mx-6 px-4 sm:px-6 pb-3 mb-6 text-xl sm:text-2xl font-semibold border-b border-gray-200">
               Client New Invoice
             </h2>
           )}
-          <div className="pdf-only flex justify-between items-start border-b border-gray-400">
+          <div className="pdf-only flex justify-between items-start p-6 border-b border-gray-400">
             <div>
               <img src={logo} alt="Company Logo" className="h-24 pb-2" />
               <p className="font-semibold text-lg">
@@ -1257,9 +1257,9 @@ export const ClientInvoice = () => {
             </div>
           </div>
 
-          <div className="invoice-print mt-10 border rounded overflow-hidden ">
-            <div className="overflow-x-auto hide-scrollbar print:overflow-visible print:block">
-              <div className="grid grid-cols-11 min-w-[1100px] print:min-w-0 print:w-full bg-blue-600 print:text-xs text-white text-sm font-medium px-7 py-3">
+          <div className="invoice-print mt-10 border rounded overflow-hidden">
+            <div className="overflow-x-auto hide-scrollbar">
+              <div className="grid grid-cols-11 min-w-full bg-blue-600 text-white text-sm font-medium px-7 py-3">
                 <div>PO No.</div>
                 <div className="col-span-2">Description</div>
                 <div>Unit</div>
@@ -1275,7 +1275,7 @@ export const ClientInvoice = () => {
               {items.map((item, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-11 min-w-[1100px] print:min-w-0 print:w-full gap-2 px-7 py-3 text-sm print:text-xs border-t items-center"
+                  className="grid grid-cols-11 min-w-full gap-2 px-7 py-3 text-sm border-t items-center"
                 >
                   <div>{item.poNo}</div>
 
@@ -1307,7 +1307,7 @@ export const ClientInvoice = () => {
                         key={field}
                         autoFocus
                         type={isNumberField ? "number" : "text"}
-                        className={` py-1 border border-blue-500 rounded outline-none w-full ${
+                        className={`py-1 border border-blue-500 rounded outline-none w-full ${
                           isDescription ? "col-span-2" : ""
                         }`}
                         value={item[field]}
@@ -1324,18 +1324,19 @@ export const ClientInvoice = () => {
                       />
                     ) : (
                       <div
-                        key={field}
-                        className={`py-1 cursor-pointer ${
-                          isDescription ? "col-span-2" : ""
-                        }`}
-                        onClick={() => setEditingCell({ row: index, field })}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditingCell({ row: index, field});
+                        }}
+                        className={`cursor-pointer ${
+        isDescription ? "col-span-2" : ""
+      }`}
                       >
                         {field === "rate"
                           ? `${selectedCurrency?.symbol || "₹"} ${item[field]}`
                           : field === "cgst" || field === "sgst"
                             ? `${item[field]}%`
                             : item[field]}
- 
                       </div>
                     );
                   })}
@@ -1344,10 +1345,10 @@ export const ClientInvoice = () => {
                     {selectedCurrency?.symbol || "₹"} {item.amount.toFixed(2)}
                   </div>
 
-                  <div className="flex justify-center no-print">
+                  <div className="flex justify-center">
                     <button
                       onClick={() => handleRemove(index)}
-                      className="text-red-600 hover:text-red-400 text-lg"
+                      className="no-print text-red-600 hover:text-red-400 text-lg"
                     >
                       Delete
                     </button>
@@ -1355,7 +1356,6 @@ export const ClientInvoice = () => {
                 </div>
               ))}
             </div>
-
             <div className="p-4 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
               <textarea
                 value={descriptionBox}
@@ -1372,7 +1372,6 @@ export const ClientInvoice = () => {
               </button>
             </div>
           </div>
-          
 
           <div className="no-print mt-6 border-2 border-dashed border-gray-300 rounded p-1 text-center">
             <button
@@ -1723,7 +1722,8 @@ export const ClientInvoice = () => {
                       }}
                       className="bg-blue-600 text-white py-2 rounded"
                     >
-                      <i className="fa-solid fa-cloud-arrow-down text-white text-xl" />{" "}
+                      <i className="fa-solid fa-cloud-arrow-down text-white text-xl"/>
+                      {" "}
                       Download PDF
                     </button>
 
@@ -1731,7 +1731,8 @@ export const ClientInvoice = () => {
                       onClick={handleWhatsAppShare}
                       className="bg-green-600 text-white py-2 rounded"
                     >
-                      <i className="fa-brands fa-whatsapp text-white text-xl" />{" "}
+                      <i className="fa-brands fa-whatsapp text-white text-xl"/>
+                      {" "}
                       Share on WhatsApp
                     </button>
 
@@ -1739,7 +1740,8 @@ export const ClientInvoice = () => {
                       onClick={handleEmailShare}
                       className="bg-gray-800 text-white py-2 rounded"
                     >
-                      <i className="fa-regular fa-envelope text-white text-xl" />{" "}
+                      <i className="fa-regular fa-envelope text-white text-xl"/>
+                      {" "}
                       Send via Email
                     </button>
                   </div>
@@ -1766,19 +1768,17 @@ export const ClientInvoice = () => {
   };
 
   return (
-    <div className="flex  min-h-screen overflow-hidden bg-gray-100">
+    <div className="flex  min-h-screen bg-gray-100">
       <div className="no-print">
         <Sidebar />
       </div>
 
-      <div className=" flex-1 flex flex-col overflow-hidden">
+      <div className=" flex-1 flex flex-col">
         <div className="no-print">
           <TopBar />
         </div>
 
-        <div className="flex-1 p-6 print:p-0 bg-gray-100 overflow-auto">
-          {renderContent()}
-        </div>
+        <div className="flex-1 p-6 bg-gray-100">{renderContent()}</div>
       </div>
     </div>
   );
