@@ -13,16 +13,29 @@
   .no-print {
     display: none !important;
   }
-  body {
-    margin: 0;
+  
+  body, html {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: white !important;
+    width: 100% !important;
   }
+
   .pdf-only {
     display: flex !important;
   }
+
   .invoice-print {
-    width: 800px;      
-    margin: 0 auto;    
+    width: 100% !important; 
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important; 
+    border: none !important;   
   }
 
   
+
+  @page {
+    margin: 1cm;
+  }
 }
