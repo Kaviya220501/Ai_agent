@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import Sidebar from "../Layouts/Sidebar";
 import TopBar from "../Layouts/TopBar";
 import logo from "../../assets/logo.jpeg";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 import "../../App.css";
 type Errors = {
@@ -205,31 +207,6 @@ export const ClientInvoice = () => {
     row: number;
     field: keyof Item;
   } | null>(null);
-  // const updateItem = (
-  //   index: number,
-  //   field: keyof Item,
-  //   value: string | number
-  // ) => {
-  //   const updated = [...items];
-
-  //   updated[index] = {
-  //     ...updated[index],
-  //     [field]: value,
-  //   };
-
-  //   const quantity = Number(updated[index].quantity) || 0;
-  //   const rate = Number(updated[index].rate) || 0;
-  //   const cgst = Number(updated[index].cgst) || 0;
-  //   const sgst = Number(updated[index].sgst) || 0;
-
-  //   const base = quantity * rate;
-  //   const cgstAmount = (base * cgst) / 100;
-  //   const sgstAmount = (base * sgst) / 100;
-
-  //   updated[index].amount = base + cgstAmount + sgstAmount;
-
-  //   setItems(updated);
-  // };
 
   const handleRemove = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
@@ -455,8 +432,35 @@ export const ClientInvoice = () => {
   const finalTotal = grandTotal - discountValue + adjustmentNumber;
 
   const handleGenerateInvoice = () => {
+    setInvoices([...invoices, form]); 
     window.print();
   };
+
+const [invoices, setInvoices] = useState<any[]>([]);
+
+ const handleExportExcel = () => {
+  if (!form.invoiceNumber) {
+    alert("Please generate invoice first");
+    return;
+  }
+
+  const invoiceData = [
+    {
+      "Client Name": form.clientName,
+      "Project Name": form.projectName,
+      "Invoice Number": form.invoiceNumber,
+      "Invoice Date": form.invoiceDate,
+      Terms: form.terms,
+      "Due Date": form.dueDate,
+    },
+  ];
+
+  const worksheet = XLSX.utils.json_to_sheet(invoiceData);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice Data");
+
+  XLSX.writeFile(workbook, `Invoice_${form.invoiceNumber}.xlsx`);
+};
 
   const renderContent = () => {
     if (page === "list") {
@@ -560,8 +564,10 @@ export const ClientInvoice = () => {
                   <div className="flex w-full">
                     <select
                       name="terms"
-                      value={form.terms}
-                      onChange={handleChange}
+                      value={form.clientName}
+                       onChange={(e) =>
+    setForm({ ...form, clientName: e.target.value })
+  }
                       className={`border px-3 py-2 rounded-l w-full md:w-[330px] ${
                         errors.terms ? "border-red-500" : "border-gray-300"
                       }`}
@@ -594,7 +600,9 @@ export const ClientInvoice = () => {
                   <input
                     name="clientPONum"
                     value={form.clientPONum}
-                    onChange={handleChange}
+                    onChange={(e) =>
+    setForm({ ...form, clientPONum: e.target.value })
+  }
                     className={`border px-3 py-2 rounded w-full md:w-[330px]
         ${errors.clientPONum ? "border-red-500" : "border-gray-300"}`}
                     placeholder="Client PO Num"
@@ -614,7 +622,9 @@ export const ClientInvoice = () => {
                   <input
                     name="projectName"
                     value={form.projectName}
-                    onChange={handleChange}
+                    onChange={(e) =>
+    setForm({ ...form, projectName: e.target.value })
+  }
                     className="border border-gray-300 px-3 py-2 rounded w-full md:w-[330px]"
                     placeholder="Enter Project Name"
                   />
@@ -631,7 +641,9 @@ export const ClientInvoice = () => {
                     type="number"
                     name="invoiceNumber"
                     value={form.invoiceNumber}
-                    onChange={handleChange}
+                    onChange={(e) =>
+    setForm({ ...form, invoiceNumber: e.target.value })
+  }
                     placeholder="Invoice Number"
                     className="border border-gray-300 px-3 py-2 rounded w-full md:w-[330px]"
                   />
@@ -650,7 +662,9 @@ export const ClientInvoice = () => {
                     type="date"
                     name="invoiceDate"
                     value={form.invoiceDate}
-                    onChange={handleChange}
+                    onChange={(e) =>
+    setForm({ ...form, invoiceDate: e.target.value })
+  }
                     className="border border-gray-300 px-3 py-2 rounded w-full md:w-[330px]"
                   />
                   {errors.invoiceDate && (
@@ -667,7 +681,9 @@ export const ClientInvoice = () => {
                     <select
                       name="terms"
                       value={form.terms}
-                      onChange={handleChange}
+                      onChange={(e) =>
+    setForm({ ...form, terms: e.target.value })
+  }
                       className={`border px-3 py-2 rounded w-full md:w-[330px]
           ${errors.terms ? "border-red-500" : "border-gray-300"}`}
                     >
@@ -693,7 +709,9 @@ export const ClientInvoice = () => {
                       type="date"
                       name="dueDate"
                       value={form.dueDate}
-                      onChange={handleChange}
+                      onChange={(e) =>
+    setForm({ ...form, dueDate: e.target.value })
+  }
                       className="border border-gray-300 px-3 py-2 rounded w-full md:w-[330px]"
                     />
 
@@ -1744,6 +1762,17 @@ export const ClientInvoice = () => {
                       {" "}
                       Send via Email
                     </button>
+
+                    <button
+  onClick={() => {
+    handleExportExcel();
+    setShowShareModal(false);
+  }}
+  className="bg-blue-600 text-white py-2 rounded"
+>
+  <i className="fa-solid fa-file-export text-white text-xl"></i>{" "}
+  Export Excel
+</button>
                   </div>
 
                   <button
