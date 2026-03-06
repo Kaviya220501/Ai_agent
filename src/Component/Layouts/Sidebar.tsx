@@ -60,14 +60,13 @@ const handleNavigation = (path?: string) => {
     { title: "Documents", icon: "fa-file", path:"/document" },
     { title: "Drawings", icon: "fa-pen-ruler" },
     { title: "Machinery", icon: "fa-industry", path:"/machinery" },
+    { title: "AI Chat", icon: "fa-brands fa-discord", path:"/Ai-Chat" },
   ];
 
   const toggleMenu = (key?: string) => {
     if (!key) return;
     setOpenMenu(openMenu === key ? null : key);
   };
-
-  
 
   return (
     <>

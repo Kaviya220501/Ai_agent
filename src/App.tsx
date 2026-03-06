@@ -17,6 +17,7 @@ import Supplier from "./Component/Pages/Supplier";
 import Document from "./Component/Pages/Documents";
 import Machinery from "./Component/Pages/Machinery";
 import Profile from "./Component/Pages/Profile";
+import AiChat from "./Component/Pages/AiChat";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
       <Route path="/document" element={<Document />} />
       <Route path="/machinery" element={<Machinery />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/Ai-Chat" element={<AiChat />} />
     </Routes>
   );
 }
