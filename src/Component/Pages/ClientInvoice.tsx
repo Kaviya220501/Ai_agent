@@ -54,17 +54,29 @@ export const ClientInvoice = () => {
   const [fileName, setFileName] = useState("Attach a File");
   const [showShareModal, setShowShareModal] = useState(false);
 
-  const handleWhatsAppShare = async () => {
-    await handleGenerateInvoice();
+const handleWhatsAppShare = async () => {
 
-    const message = `Invoice ${form.invoiceNumber} from Trionova Technologies. Please find attached PDF.`;
+  const phone = form.shipPhone?.replace(/\D/g, "");
 
-    const whatsappURL = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  if (!phone) {
+    alert("Customer phone number missing");
+    return;
+  }
 
-    window.open(whatsappURL, "_blank");
+  const message = `Hello,
 
-    setShowShareModal(false);
-  };
+Invoice ${form.invoiceNumber} from Trionova Technologies.
+
+Please find the attached invoice PDF.
+
+Thank you.`;
+
+  const whatsappURL = `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
+
+  window.open(whatsappURL, "_blank");
+
+  setShowShareModal(false);
+};
 
   const handleEmailShare = async () => {
     await handleGenerateInvoice();
@@ -145,7 +157,7 @@ export const ClientInvoice = () => {
         newErrors.pan = "Invalid PAN format";
     }
 
-    // Ship To
+
     if (showShipEmail) {
       if (!form.shipEmail.trim()) newErrors.shipEmail = "Email is required";
       else if (!/\S+@\S+\.\S+/.test(form.shipEmail))
@@ -438,28 +450,58 @@ export const ClientInvoice = () => {
 
 const [invoices, setInvoices] = useState<any[]>([]);
 
- const handleExportExcel = () => {
-  if (!form.invoiceNumber) {
-    alert("Please generate invoice first");
-    return;
+const handleExportExcel = () => {
+
+  const newRow = {
+    ClientName: form.clientName,
+    ClientPONumber: form.clientPONum,
+    ProjectName: form.projectName,
+    InvoiceNumber: form.invoiceNumber,
+    InvoiceDate: form.invoiceDate,
+    Terms: form.terms,
+    DueDate: form.dueDate,
+
+    Amount: totalAmount,
+    CGST: totalCGST,
+    SGST: totalSGST,
+
+    Discount: Number(discount) || 0,
+    DiscountType: discountType || "",
+    DiscountValue: Number(discountValue) || 0,
+
+    AdditionalCharges: Number(adjustment) || 0,
+
+    FinalTotal: finalTotal
+  };
+
+  let previousData = [];
+
+  const storedData = localStorage.getItem("invoiceData");
+
+  if (storedData) {
+    previousData = JSON.parse(storedData);
   }
 
-  const invoiceData = [
-    {
-      "Client Name": form.clientName,
-      "Project Name": form.projectName,
-      "Invoice Number": form.invoiceNumber,
-      "Invoice Date": form.invoiceDate,
-      Terms: form.terms,
-      "Due Date": form.dueDate,
-    },
-  ];
+  const updatedData = [...previousData, newRow];
 
-  const worksheet = XLSX.utils.json_to_sheet(invoiceData);
+  localStorage.setItem("invoiceData", JSON.stringify(updatedData));
+
+  const worksheet = XLSX.utils.json_to_sheet(updatedData);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice Data");
 
-  XLSX.writeFile(workbook, `Invoice_${form.invoiceNumber}.xlsx`);
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Invoices");
+
+  const excelBuffer = XLSX.write(workbook, {
+    bookType: "xlsx",
+    type: "array",
+  });
+
+  const data = new Blob([excelBuffer], {
+    type:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+  });
+
+  saveAs(data, "InvoiceData.xlsx");
 };
 
   const renderContent = () => {
@@ -528,7 +570,7 @@ const [invoices, setInvoices] = useState<any[]>([]);
           </div>
         </div>
 
-        <div className="bg-white mx-3 sm:mx-6 my-4 p-4 sm:p-6 border border-gray-200 rounded shadow-sm overflow-x-hidden">
+        <div className="bg-white mx-3 sm:mx-6 print:mx-0 my-4 p-4 sm:p-6 border border-gray-200 rounded shadow-sm overflow-x-hidden">
           {page === "new" && (
             <h2 className="no-print -mx-4 sm:-mx-6 px-4 sm:px-6 pb-3 mb-6 text-xl sm:text-2xl font-semibold border-b border-gray-200">
               Client New Invoice
@@ -563,7 +605,7 @@ const [invoices, setInvoices] = useState<any[]>([]);
                 <div className="flex flex-col w-full md:w-[330px]">
                   <div className="flex w-full">
                     <select
-                      name="terms"
+                      name="clientName"
                       value={form.clientName}
                        onChange={(e) =>
     setForm({ ...form, clientName: e.target.value })
@@ -1276,120 +1318,125 @@ const [invoices, setInvoices] = useState<any[]>([]);
           </div>
 
           <div className="invoice-print mt-10 border rounded overflow-hidden">
-            <div className="overflow-x-auto hide-scrollbar">
-              <div className="grid grid-cols-11 min-w-full bg-blue-600 text-white text-sm font-medium px-7 py-3">
-                <div>PO No.</div>
-                <div className="col-span-2">Description</div>
-                <div>Unit</div>
-                <div>Quantity</div>
-                <div>HSN/SAC</div>
-                <div>CGST</div>
-                <div>SGST</div>
-                <div>Rate</div>
-                <div>Amount</div>
-                <div></div>
-              </div>
 
-              {items.map((item, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-11 min-w-full gap-2 px-7 py-3 text-sm border-t items-center"
-                >
-                  <div>{item.poNo}</div>
+  <div className="overflow-x-auto hide-scrollbar">
 
-                  {(
-                    [
-                      "description",
-                      "unit",
-                      "quantity",
-                      "hsn",
-                      "cgst",
-                      "sgst",
-                      "rate",
-                    ] as (keyof Item)[]
-                  ).map((field) => {
-                    const isEditing =
-                      editingCell?.row === index &&
-                      editingCell?.field === field;
+    <div className="grid grid-cols-11 min-w-[1100px] print:min-w-[650px] bg-blue-600 text-white text-sm font-medium print:px-0 px-7 py-3">
+      <div>PO No.</div>
+      <div className="col-span-2">Description</div>
+      <div>Unit</div>
+      <div>Quantity</div>
+      <div>HSN/SAC</div>
+      <div>CGST</div>
+      <div>SGST</div>
+      <div>Rate</div>
+      <div>Amount</div>
+      <div></div>
+    </div>
 
-                    const isNumberField =
-                      field === "quantity" ||
-                      field === "cgst" ||
-                      field === "sgst" ||
-                      field === "rate";
+    {items.map((item, index) => (
+      <div
+        key={index}
+        className="grid grid-cols-11 min-w-[1100px] print:min-w-[650px] gap-2 px-7 print:px-0 py-3 text-sm border-t items-center"
+      >
+        <div>{item.poNo}</div>
 
-                    const isDescription = field === "description";
+        {(
+          [
+            "description",
+            "unit",
+            "quantity",
+            "hsn",
+            "cgst",
+            "sgst",
+            "rate",
+          ] as (keyof Item)[]
+        ).map((field) => {
+          const isEditing =
+            editingCell?.row === index &&
+            editingCell?.field === field;
 
-                    return isEditing ? (
-                      <input
-                        key={field}
-                        autoFocus
-                        type={isNumberField ? "number" : "text"}
-                        className={`py-1 border border-blue-500 rounded outline-none w-full ${
-                          isDescription ? "col-span-2" : ""
-                        }`}
-                        value={item[field]}
-                        onChange={(e) =>
-                          updateItem(
-                            index,
-                            field,
-                            isNumberField
-                              ? Number(e.target.value)
-                              : e.target.value,
-                          )
-                        }
-                        onBlur={() => setEditingCell(null)}
-                      />
-                    ) : (
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditingCell({ row: index, field});
-                        }}
-                        className={`cursor-pointer ${
-        isDescription ? "col-span-2" : ""
-      }`}
-                      >
-                        {field === "rate"
-                          ? `${selectedCurrency?.symbol || "₹"} ${item[field]}`
-                          : field === "cgst" || field === "sgst"
-                            ? `${item[field]}%`
-                            : item[field]}
-                      </div>
-                    );
-                  })}
+          const isNumberField =
+            field === "quantity" ||
+            field === "cgst" ||
+            field === "sgst" ||
+            field === "rate";
 
-                  <div className="font-medium">
-                    {selectedCurrency?.symbol || "₹"} {item.amount.toFixed(2)}
-                  </div>
+          const isDescription = field === "description";
 
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => handleRemove(index)}
-                      className="no-print text-red-600 hover:text-red-400 text-lg"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
+          return isEditing ? (
+            <input
+              key={field}
+              autoFocus
+              type={isNumberField ? "number" : "text"}
+              className={` py-1 border border-blue-500 rounded outline-none w-full ${
+                isDescription ? "col-span-2" : ""
+              }`}
+              value={item[field]}
+              onChange={(e) =>
+                updateItem(
+                  index,
+                  field,
+                  isNumberField
+                    ? Number(e.target.value)
+                    : e.target.value
+                )
+              }
+              onBlur={() => setEditingCell(null)}
+            />
+          ) : (
+            <div
+              key={field}
+              className={`py-1 cursor-pointer ${
+                isDescription ? "col-span-2" : ""
+              }`}
+              onClick={() =>
+                setEditingCell({ row: index, field })
+              }
+            >
+              {field === "rate"
+                ? `₹${item[field]}`
+                : field === "cgst" || field === "sgst"
+                ? `${item[field]}%`
+                : item[field]}
             </div>
-            <div className="p-4 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
-              <textarea
-                value={descriptionBox}
-                onChange={(e) => handleDescriptionChange(e.target.value)}
-                className="border p-3 rounded w-full md:w-1/2 text-sm"
-                placeholder="Enter Description"
-              />
+          );
+        })}
 
-              <button
-                onClick={() => handleDuplicate(items.length - 1)}
-                className="no-print flex items-center gap-2 text-gray-700"
-              >
-                Duplicate
-              </button>
-            </div>
-          </div>
+        <div className="font-medium">₹{item.amount}</div>
+
+        <div className="flex justify-center">
+          <button
+            onClick={() => handleRemove(index)}
+            className="no-print text-red-600 hover:text-red-400 text-lg"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    ))}
+
+  </div>
+
+  <div className="p-4 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
+    <textarea
+      value={descriptionBox}
+      onChange={(e) =>
+        handleDescriptionChange(e.target.value)
+      }
+      className="border p-3 rounded w-full md:w-1/2 text-sm"
+      placeholder="Enter Description"
+    />
+
+    <button
+      onClick={() => handleDuplicate(items.length - 1)}
+      className="no-print flex items-center gap-2 text-gray-700"
+    >
+      Duplicate
+    </button>
+  </div>
+
+</div>
 
           <div className="no-print mt-6 border-2 border-dashed border-gray-300 rounded p-1 text-center">
             <button
@@ -1436,7 +1483,6 @@ const [invoices, setInvoices] = useState<any[]>([]);
               </div>
               {showAdjustment && (
                 <>
-                  {/* Discount */}
                   <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-4">
                     <p className="text-sm sm:text-base">Add Discount</p>
 
@@ -1462,7 +1508,7 @@ const [invoices, setInvoices] = useState<any[]>([]);
                     </p>
                   </div>
 
-                  {/* Additional Charges */}
+
                   <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-3 sm:gap-4 items-center mb-6">
                     <p className="text-sm sm:text-base">Additional Charges</p>
 
@@ -1649,8 +1695,9 @@ const [invoices, setInvoices] = useState<any[]>([]);
 
             {showNotesPopup && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+
                 <div className="bg-white w-full max-w-xl rounded-lg shadow-lg p-6">
-                  {/* Header */}
+                  
                   <div className="flex justify-between items-center border-b pb-3 mb-4">
                     <h2 className="text-lg font-semibold">Add Notes</h2>
                     <button
@@ -1661,7 +1708,6 @@ const [invoices, setInvoices] = useState<any[]>([]);
                     </button>
                   </div>
 
-                  {/* Textarea */}
                   <textarea
                     value={tempNotes}
                     onChange={(e) => setTempNotes(e.target.value)}
@@ -1670,7 +1716,6 @@ const [invoices, setInvoices] = useState<any[]>([]);
                     placeholder="Enter your notes here..."
                   />
 
-                  {/* Footer */}
                   <div className="flex justify-end gap-3 mt-4">
                     <button
                       onClick={() => setShowNotesPopup(false)}
@@ -1746,13 +1791,12 @@ const [invoices, setInvoices] = useState<any[]>([]);
                     </button>
 
                     <button
-                      onClick={handleWhatsAppShare}
-                      className="bg-green-600 text-white py-2 rounded"
-                    >
-                      <i className="fa-brands fa-whatsapp text-white text-xl"/>
-                      {" "}
-                      Share on WhatsApp
-                    </button>
+  onClick={handleWhatsAppShare}
+  className="bg-green-600 text-white py-2 rounded"
+>
+  <i className="fa-brands fa-whatsapp text-white text-xl"></i>{" "}
+  Share on WhatsApp
+</button>
 
                     <button
                       onClick={handleEmailShare}
@@ -1797,12 +1841,12 @@ const [invoices, setInvoices] = useState<any[]>([]);
   };
 
   return (
-    <div className="flex  min-h-screen bg-gray-100">
+    <div className="flex  min-h-screen overflow-hidden bg-gray-100">
       <div className="no-print">
         <Sidebar />
       </div>
 
-      <div className=" flex-1 flex flex-col">
+      <div className=" flex-1 flex flex-col overflow-hidden">
         <div className="no-print">
           <TopBar />
         </div>
