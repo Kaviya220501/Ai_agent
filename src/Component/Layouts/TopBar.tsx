@@ -25,7 +25,7 @@ export default function TopBar() {
   return (
     <div className="h-15 bg-[#F7F7FE] border-b border-gray-200 flex items-center justify-between lg:justify-end gap-5 px-6 shadow-sm">
       <div className="flex items-center gap-1 text-sm text-gray-700 cursor-pointer  pr-4 lg:border-r-2 border-gray-400">
-        Ganesh Electricals
+        AI Agent
         <i className="fa-solid fa-chevron-down text-xs"></i>
       </div>
 

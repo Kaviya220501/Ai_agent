@@ -92,7 +92,7 @@ const handleNavigation = (path?: string) => {
       >
         <div className="w-64 h-full text-gray-300 flex flex-col">
           <div className="flex items-center bg-[#181C2E] gap-3 px-5 py-4 cursor-pointer">
-            <img src={logo} alt="logo" />
+            <p><i className="fa-solid fa-robot"></i>  AI Agent</p>
           </div>
 
           <div className="flex-1 overflow-y-auto  bg-[#21163C] px-3 py-4 text-sm space-y-1 hide-scrollbar">
