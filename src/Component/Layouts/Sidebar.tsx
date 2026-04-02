@@ -30,6 +30,30 @@ const handleNavigation = (path?: string) => {
   const menuItems: MenuItem[] = [
     { title: "Home", icon: "fa-house", path: "/" },
     {
+      title: "Parties",
+      icon: "fa-users",
+      key: "Parties",
+      children: [
+        { title: "Party Details", path: "/parties_details" },
+      ],
+    },
+    {
+      title: "Sales",
+      icon: "fa-comments-dollar",
+      key: "Sales",
+      children: [
+        { title: "Sales Invoice", path: "/Sales_Invoice" },
+      ],
+    },
+    {
+      title: "Purchase & Expenses",
+      icon: "fa-cart-shopping",
+      key: "purchase",
+      children: [
+        { title: "Purchase Bill", path: "/Purchase_Bill" },
+      ],
+    },
+    {
       title: "Client Details",
       icon: "fa-user",
       key: "client",
@@ -42,6 +66,7 @@ const handleNavigation = (path?: string) => {
         { title: "Credit Notes", path:"/client_note" },
       ],
     },
+    
     {
       title: "Order",
       icon: "fa-cart-shopping",
@@ -123,8 +148,11 @@ const handleNavigation = (path?: string) => {
                       ></i>
                     </button>
 
-                    {openMenu === item.key && (
-                      <div className="ml-8 mt-1 space-y-1">
+                    <div
+  className={`ml-8 mt-1 space-y-1 overflow-hidden transition-all duration-300 ease-in-out
+  ${openMenu === item.key ? "max-h-60 opacity-100" : "max-h-0 opacity-0"}
+  `}
+>
                         {item.children.map((child, i) => (
                           <div
                             key={i}
@@ -135,7 +163,7 @@ const handleNavigation = (path?: string) => {
                           </div>
                         ))}
                       </div>
-                    )}
+                    
                   </>
                 )}
               </div>

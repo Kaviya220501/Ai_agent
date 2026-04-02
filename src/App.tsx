@@ -18,6 +18,9 @@ import Document from "./Component/Pages/Documents";
 import Machinery from "./Component/Pages/Machinery";
 import Profile from "./Component/Pages/Profile";
 import AiChat from "./Component/Pages/AiChat";
+import Party_Details from "./Component/Pages/Party_Details";
+import Sales_Invoice from "./Component/Pages/Sales_Invoice";
+import Purchase_Bills from "./Component/Pages/Purchase_Bills";
 
 export default function App() {
   return (
@@ -41,6 +44,9 @@ export default function App() {
       <Route path="/machinery" element={<Machinery />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/Ai-Chat" element={<AiChat />} />
+       <Route path="/parties_details" element={<Party_Details />} />
+       <Route path="/Sales_Invoice" element={<Sales_Invoice />} />
+       <Route path="/Purchase_Bill" element={<Purchase_Bills />} />
     </Routes>
   );
 }
